@@ -2354,6 +2354,7 @@ async function saveNewSpread(sp) {
   if (found && (end == null || found[0] - end === 1 || found[0] - end === 2)) { entry.page = found[0]; if (found[1] > found[0]) entry.last = found[1]; }   // a two-page photo keeps both numbers
   else if (end != null && !sp.demo) { entry.page = end + 1; if (prev.last > prev.page) entry.last = end + 2; }
   // No automatic deleting: photos stay until you delete them in Your books.
+  sp.thumb = await makeThumb(sp.blob);
   if (!(await idbSet('sp:' + sp.id, sp))) throw new Error(storageFail(idbSet.err) === 'full' ? 'STORAGE_FULL' : 'STORAGE_OFF');   // only a quota error means full
   await idbSet('spreads:index', idx);
   S.index = idx;
@@ -3139,7 +3140,7 @@ async function upgradeSpread(sp) {
     const c = document.createElement('canvas'); c.width = bmp.width; c.height = bmp.height; c.getContext('2d').drawImage(bmp, 0, 0);
     const { chars } = layoutFromVision(c, structuredClone(sp.fta), false, !!sp.onePage, false);
     Object.assign(sp, { v:2, blob:src, chars, w:c.width, h:c.height, auto:autoTilt(sp.fta, c.width, !!sp.onePage, !!sp.vertical), straighten:!!sp.opt?.straighten, crop:!!sp.opt?.crop, adj:[0, 0] });
-    for (const k of ['orig', 'raw', 'opt', 'split']) delete sp[k];
+    for (const k of ['orig', 'raw', 'opt', 'split', 'thumb']) delete sp[k];
     if (sp.onePage) sp.split = sp.w;
     sp.lv = LAYOUT_V;
     await idbSet('sp:' + sp.id, sp);
@@ -5727,6 +5728,13 @@ function studyHTML() {
 /* ================= Your books ================= */
 // Lists the photos in book-page order. The reader can set a page number, see the original, or delete a photo.
 const pageCache = new Map(); // id -> { url, done }
+// A small copy of each photo for Your books, saved with it (sp.thumb), so the grid opens without decoding full photos.
+// Their URLs are kept while the app is open, so reopening Your books doesn't reload them.
+const thumbURL = new Map();
+const dropThumb = id => { const u = thumbURL.get(id); if (u) URL.revokeObjectURL(u); thumbURL.delete(id); pageCache.delete(id); };
+async function makeThumb(blob) {
+  try { const b = await createImageBitmap(blob, { resizeWidth:320, resizeQuality:'medium' }), c = document.createElement('canvas'); c.width = b.width; c.height = b.height; c.getContext('2d').drawImage(b, 0, 0); return await canvasBlob(c, 'image/jpeg', 0.8); } catch (e) { return null; }
+}
 function bookPages(sp) {
   const byPara = new Map(), ys = [];
   for (const c of (sp?.chars || [])) { const e = byPara.get(c.para) || { t:'', y:[] }; e.t += c.ch; if (c.box) e.y.push((c.box.y0 + c.box.y1) / 2); byPara.set(c.para, e); if (c.box && isCJK(c.ch)) ys.push((c.box.y0 + c.box.y1) / 2); }
@@ -5755,13 +5763,14 @@ async function openPages() {
   closeSheet(statSheet); openSheet(pagesSheet); showStorage();
   for (const e of S.index) if (!pageCache.has(e.id)) {
     const sp = await idbGet('sp:' + e.id);
-    pageCache.set(e.id, { url:sp?.blob ? URL.createObjectURL(sp.blob) : '', done:!!sp?.done, orig:!!sp?.orig, text:(sp?.chars || []).map(c => c.ch).join('') });
+    if (sp?.blob && !sp.thumb && (sp.thumb = await makeThumb(sp.blob))) { await idbSet('sp:' + e.id, sp); if (S.spread?.id === e.id) S.spread.thumb = sp.thumb; }   // photos from before thumbnails
+    if (!thumbURL.has(e.id) && (sp?.thumb || sp?.blob)) thumbURL.set(e.id, URL.createObjectURL(sp.thumb || sp.blob));
+    pageCache.set(e.id, { url:thumbURL.get(e.id) || '', done:!!sp?.done, orig:!!sp?.orig, text:(sp?.chars || []).map(c => c.ch).join('') });
   }
   renderPages();
 }
 function closePages() {
   closeSheet(pagesSheet); S.pend = {}; S.reorder = false; $('#pageFind').value = '';   // changes not applied are dropped
-  for (const v of pageCache.values()) if (v.url) URL.revokeObjectURL(v.url);
   pageCache.clear();
 }
 // The shelf: every book with its first photo as cover and how far you are; tap one to open it where you left off.
@@ -5827,7 +5836,7 @@ async function deletePage(id, asked) {
   const i = S.index.findIndex(x => x.id === id); if (i < 0) return;
   const bl = inBook(), bi = bl.findIndex(x => x.id === id), next = bl[bi + 1] || bl[bi - 1];
   await idbDel('sp:' + id); S.index.splice(i, 1); await idbSet('spreads:index', S.index);
-  const c = pageCache.get(id); if (c?.url) URL.revokeObjectURL(c.url); pageCache.delete(id);
+  dropThumb(id);
   if (S.spread?.id === id) {
     const sp = next ? await idbGet('sp:' + next.id) : null;
     if (sp) await showSpread(sp);
@@ -5870,7 +5879,7 @@ $('#bookBar').addEventListener('click', async e => {
     const b = S.books.find(x => x.id === S.book); if (!b) return;
     const ids = inBook().map(x => x.id);
     if (!confirm(`Delete “${b.title}”${ids.length ? ` and its ${ids.length} photo${ids.length === 1 ? '' : 's'}` : ''}? Saved words stay.`)) return;
-    for (const id of ids) { await idbDel('sp:' + id); const c = pageCache.get(id); if (c?.url) URL.revokeObjectURL(c.url); pageCache.delete(id); }
+    for (const id of ids) { await idbDel('sp:' + id); dropThumb(id); }
     S.index = S.index.filter(x => x.book !== b.id); await idbSet('spreads:index', S.index);
     S.books = S.books.filter(x => x !== b); saveBooks(); if (S.addTo === b.id) S.addTo = null;
     const has = x => S.index.some(e => e.book === x.id), other = realBooks().find(has) || S.books.find(has) || S.books[0];
@@ -6086,7 +6095,7 @@ async function pack(ids) {
   for (const id of ids) {
     const sp = S.spread?.id === id ? S.spread : await idbGet('sp:' + id); if (!sp?.blob) continue;
     busy(`Packing photo ${++n} of ${ids.length}…`);
-    const { blob, orig, ...rest } = sp;
+    const { blob, orig, thumb, ...rest } = sp;   // thumbnails are made again after a restore
     parts.push(JSON.stringify({ spread:rest, blob:await blobToB64(blob), orig:orig ? await blobToB64(orig) : '' }) + '\n');
   }
   return { parts, n };
