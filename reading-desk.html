@@ -1132,7 +1132,7 @@ body.phone .sgroup:has(#fBar_streak),body.phone #devBox{display:none}
     </div></section>
 
     <details class="sgroup" id="srcBox">
-      <summary class="srow"><b>Sources and licences</b></summary>
+      <summary class="srow"><b>Sources and licences</b><small id="appVer"></small></summary>
       <div class="scard"><ul class="srcs">
         <li>Meanings, pinyin and how the page text splits into words: <a href="https://www.mdbg.net/chinese/dictionary?page=cedict" target="_blank" rel="noopener">CC-CEDICT</a>, via cedict-json. Also the traditional and simplified forms used by 繁 | 简. <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>.</li>
         <li>Meanings of words CC-CEDICT doesn’t have (newer words, many 成语): definitions from <a href="https://en.wiktionary.org/" target="_blank" rel="noopener">Wiktionary</a>. <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>.</li>
@@ -1239,7 +1239,8 @@ body.phone .sgroup:has(#fBar_streak),body.phone #devBox{display:none}
     - RD.errors keeps the last 20 errors. "Copy debug report" copies them without keys or book text.
     - "Read a saved Vision reply" runs Photo layout on a saved reply, with no API call.
 */
-const APP_VERSION = '2026.11.01h';
+const APP_VERSION = '2026.11.29a';
+document.getElementById('appVer').textContent = 'Version ' + APP_VERSION;
 const DEBUG = (() => { try { return localStorage.getItem('rd.debug') === '1' || /[?&]debug\b/.test(location.search); } catch (e) { return false; } })();
 const log = (area, ...a) => { if (DEBUG) console.log(`%c[${area}]`, 'color:#1F7A5C;font-weight:600', ...a); };
 /* #################  FOUNDATION  ################# */
