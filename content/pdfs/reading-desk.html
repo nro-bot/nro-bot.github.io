@@ -1239,7 +1239,7 @@ body.phone .sgroup:has(#fBar_streak),body.phone #devBox{display:none}
     - RD.errors keeps the last 20 errors. "Copy debug report" copies them without keys or book text.
     - "Read a saved Vision reply" runs Photo layout on a saved reply, with no API call.
 */
-const APP_VERSION = '2026.11.29d';
+const APP_VERSION = '2026.11.29e';
 document.getElementById('appVer').textContent = 'Version ' + APP_VERSION;
 const DEBUG = (() => { try { return localStorage.getItem('rd.debug') === '1' || /[?&]debug\b/.test(location.search); } catch (e) { return false; } })();
 const log = (area, ...a) => { if (DEBUG) console.log(`%c[${area}]`, 'color:#1F7A5C;font-weight:600', ...a); };
@@ -2760,7 +2760,14 @@ async function paintSwap() {
   const key = base + '|' + S.swap.to + '|' + [...S.swap.paint].map(([i, ch]) => i + ch).join(',');
   let url = swapCache.get(key);
   if (!url) {
-    try { url = await renderSwap(base, S.swap, { chars:S.model.chars, imgW:S.imgW, vertical:!!S.spread?.vertical }); } catch (e) { log('swap', String(e?.message || e)); return; }
+    // saved with the page (sp.redrawn), so it is painted again only when the page, its adjustments or the redraw change
+    const sp = S.spread, saved = [REDRAW_V, S.baseKey, key.slice(base.length)].join('|');
+    if (sp?.redrawn?.key === saved) url = URL.createObjectURL(sp.redrawn.blob);
+    else {
+      let blob; try { blob = await renderSwap(base, S.swap, { chars:S.model.chars, imgW:S.imgW, vertical:!!S.spread?.vertical }); } catch (e) { log('swap', String(e?.message || e)); return; }
+      url = URL.createObjectURL(blob);
+      if (S.spread === sp && sp) { sp.redrawn = { key:saved, blob }; persistSpread(); }
+    }
     swapCache.set(key, url);
     if (swapCache.size > 6) { const [k, u] = swapCache.entries().next().value; if (u !== url) URL.revokeObjectURL(u); swapCache.delete(k); }
   }
@@ -2768,6 +2775,7 @@ async function paintSwap() {
   S.swapURL = url;
   if (!S.peek) { S.shownURL = url; img.src = url; }
 }
+const REDRAW_V = 1;   // raise when the redraw changes, so saved redraws are made again
 async function renderSwap(baseURL, swap, page) {   // page: the model's characters, size and direction when asked
   const pic = new Image(); pic.src = baseURL; await pic.decode();
   const W = pic.naturalWidth, H = pic.naturalHeight, k = W / page.imgW;
@@ -2807,7 +2815,7 @@ async function renderSwap(baseURL, swap, page) {   // page: the model's characte
   const pageRatio = median([...boldPara.values()].flat());
   for (const [p2, r] of boldPara) boldPara.set(p2, r.length >= 3 && median(r) >= pageRatio * 1.3);   // two characters are too few to tell
   for (const j of jobs) repaintChar(g, j.b, j.ch, j.old, j.side, em, fam, famFrom, W, H, boldPara.get(j.c.para) && j.m?.photo / j.m?.bold >= pageRatio * 1.1 ? 700 : 500, j.opt);   // bold only where its own strokes are heavy too
-  return URL.createObjectURL(await canvasBlob(cv, 'image/jpeg', 0.92));
+  return canvasBlob(cv, 'image/jpeg', 0.92);
 }
 // With wt null it only measures: the photo's ink, and the printed character drawn bold, both at the halfway darkness.
 function repaintChar(g, b, ch, old, side, em, fam, famFrom, W, H, wt, opt = {}) {
@@ -3135,7 +3143,7 @@ async function upgradeSpread(sp) {
     const c = document.createElement('canvas'); c.width = bmp.width; c.height = bmp.height; c.getContext('2d').drawImage(bmp, 0, 0);
     const { chars } = layoutFromVision(c, structuredClone(sp.fta), false, !!sp.onePage, false);
     Object.assign(sp, { v:2, blob:src, chars, w:c.width, h:c.height, auto:autoTilt(sp.fta, c.width, !!sp.onePage, !!sp.vertical), straighten:!!sp.opt?.straighten, crop:!!sp.opt?.crop, adj:[0, 0] });
-    for (const k of ['orig', 'raw', 'opt', 'split', 'thumb', 'look']) delete sp[k];
+    for (const k of ['orig', 'raw', 'opt', 'split', 'thumb', 'look', 'redrawn']) delete sp[k];
     if (sp.onePage) sp.split = sp.w;
     sp.lv = LAYOUT_V;
     await idbSet('sp:' + sp.id, sp);
@@ -3253,9 +3261,9 @@ async function endTilt(apply) {
 
 // key -> promise of the adjusted photo's URL; the next page's is made in the background so flipping doesn't wait.
 const litCache = new Map();
+const lookKey = sp => tiltOf(sp).some(Boolean) || sp.crop || cleanupLevel(sp) ? JSON.stringify([sp.id, tiltOf(sp), sp.crop || false, cleanupLevel(sp), sp.fill || '']) : '';
 function lookURL(sp) {
-  if (!(tiltOf(sp).some(Boolean) || sp.crop || cleanupLevel(sp))) return null;
-  const key = JSON.stringify([sp.id, tiltOf(sp), sp.crop || false, cleanupLevel(sp), sp.fill || '']);
+  const key = lookKey(sp); if (!key) return null;
   if (!litCache.has(key)) {
     // saved with the page (sp.look), so opening the app doesn't wait for it; made again when the adjustments change
     const make = sp.look?.key === key ? Promise.resolve(sp.look.blob) : createImageBitmap(sp.blob).then(bmp => canvasBlob(renderLook(bmp, sp), 'image/jpeg', 0.92)).then(b => {
@@ -3280,6 +3288,7 @@ async function setPageImage() {
     const u = await p; clearTimeout(t); if (shown) busy(false);
     if (u) url = u; else toast('The photo couldn’t be redrawn.');
   }
+  S.baseKey = url === S.imgURL ? 'photo' : lookKey(sp);   // which picture the redraw is painted on, for the saved redraw
   S.baseURL = S.shownURL = url; img.src = url;
   try { await img.decode(); } catch (e) {}
   if (S.swap) paintSwap();
@@ -5862,7 +5871,7 @@ $('#pgrid').addEventListener('click', async e => {
   else if (e.target.closest('[data-done]')) { const id = e.target.closest('[data-done]').dataset.done, was = !!pageCache.get(id)?.done; if (id in S.pend) delete S.pend[id]; else S.pend[id] = !was; renderPages(); }
   else if (e.target.closest('[data-unfinish]')) { const id = e.target.closest('[data-unfinish]').dataset.unfinish; const sp = S.spread?.id === id ? S.spread : await idbGet('sp:' + id); if (sp) undoFinish(sp); }
 });
-$('#pagesClose').addEventListener('click', closePages);
+$('#pagesClose').addEventListener('click', () => { closePages(); if (S.book && S.book !== S.index.find(x => x.id === S.spread?.id)?.book) openBook(S.book); });
 // The shelf at the top of Your books: open a book, start a new one; Rename and Delete book act on the open one.
 $('#pageFind').addEventListener('input', () => renderPages());
 $('#bookBar').addEventListener('click', async e => {
@@ -5870,7 +5879,7 @@ $('#bookBar').addEventListener('click', async e => {
   if (bk) {
     let id = bk.dataset.book;
     if (id === '+new') { const t = await askBookTitle('New book'); if (t === undefined) return; id = addBook(t).id; }
-    S.pend = {}; await openBook(id); renderPages(); return;
+    S.pend = {}; setBook(id); renderPages(); return;   // the book opens when you go back to reading or tap a page
   }
   if (e.target.closest('#bookRename')) {
     const b = S.books.find(x => x.id === S.book); if (!b) return;
@@ -6095,7 +6104,7 @@ async function pack(ids) {
   for (const id of ids) {
     const sp = S.spread?.id === id ? S.spread : await idbGet('sp:' + id); if (!sp?.blob) continue;
     busy(`Packing photo ${++n} of ${ids.length}…`);
-    const { blob, orig, thumb, look, ...rest } = sp;   // thumbnails and adjusted photos are made again after a restore
+    const { blob, orig, thumb, look, redrawn, ...rest } = sp;   // thumbnails, adjusted and redrawn photos are made again after a restore
     parts.push(JSON.stringify({ spread:rest, blob:await blobToB64(blob), orig:orig ? await blobToB64(orig) : '' }) + '\n');
   }
   return { parts, n };
@@ -6390,7 +6399,10 @@ $('#shutter').addEventListener('click', shoot);
 $('#pickBtn').addEventListener('click', () => $('#filePick').click());
 $('#busyCancel').addEventListener('click', () => { S.batchStop = true; $('#busyMsg').textContent = 'Stopping after this photo…'; $('#busyCancel').hidden = true; });
 $('#filePick').addEventListener('change', async e => {
-  const files = [...(e.target.files || [])]; e.target.value = '';
+  let files = [...(e.target.files || [])]; e.target.value = '';
+  // A picked photo keeps its file's date as the page's date, so one with the same date is already in your books.
+  const have = new Set(S.index.map(x => x.at)), n = files.length; files = files.filter(f => !have.has(f.lastModified));
+  if (files.length < n) toast(files.length ? `Skipped ${n - files.length} already added.` : 'Those photos are already in your books.', 5000);
   if (files.length > 1) { toBatch(files); return; }
   const f = files[0]; if (!f) return;
   try { const bmp = await createImageBitmap(f); stopCamera(); toReview(bmp); } catch (err) { toast('That photo couldn’t be opened. Try a JPEG or PNG.', 5000); }
