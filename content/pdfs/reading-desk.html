@@ -219,8 +219,6 @@ body.icon-acts .ia .btn{padding:0;justify-content:center;gap:2px}
 .ex{list-style:none;margin:0;padding:0;display:grid;gap:7px}
 .ex li{cursor:pointer;border-left:3px solid var(--line);padding-left:9px}
 .ex .exz{display:block;font-size:19px}
-.ex .exp{display:block;font-size:14.5px;font-weight:600;color:var(--muted)}
-.ex .exe{display:block;font-size:15.5px}
 button.tag{font-family:inherit;color:inherit;cursor:pointer}
 .exlist{max-height:60vh;overflow:auto;text-align:left;margin:8px 0}
 .cpr.snd{cursor:pointer}.cpr.snd .role{color:var(--jade);font-weight:700}
@@ -239,13 +237,16 @@ button.tag{font-family:inherit;color:inherit;cursor:pointer}
 .tr{font-size:19px;line-height:1.45;margin-top:2px}
 
 /* Reading stage */
-#stage{position:absolute;inset:0;overflow:auto;touch-action:pan-x pan-y pinch-zoom;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:contain}
+#stage{position:absolute;inset:0;overflow:auto;touch-action:pan-x pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:contain}
 #wrap{position:relative}
 .stage-wrap{flex:1;min-height:0;position:relative}
 .flip{position:absolute;top:50%;transform:translateY(-50%);z-index:4;width:46px;height:92px;border-radius:12px;border:1px solid var(--line);background:color-mix(in srgb,var(--panel) 88%,transparent);color:var(--ink);display:grid;place-items:center;cursor:pointer;box-shadow:var(--shadow);padding:0}
 .flip.prev{left:8px}.flip.next{right:8px}
 .flip svg{width:26px;height:26px}
 .stagebar{position:absolute;right:12px;bottom:12px;z-index:4;display:flex;gap:8px}
+.redrawseg{position:absolute;right:12px;bottom:64px;z-index:4;background:var(--panel);box-shadow:var(--shadow)}
+.redrawseg button{width:auto;padding:0 12px;font-size:14px}
+body.tilting .redrawseg,body.phone .redrawseg{display:none !important}
 .adjbar{position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:6;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:center;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:8px 12px;box-shadow:var(--shadow);width:max-content;max-width:calc(100% - 24px)}
 .adjbar .lab{font-weight:600;font-size:15px;color:var(--muted);width:100%;text-align:center}
 .adj .who{white-space:nowrap}
@@ -368,7 +369,6 @@ button.ptag{border:0;font-family:inherit;cursor:pointer}.ptag.pend{outline:2px d
 .rev .gl{font-size:20px;margin:0}
 .rev .ctx{font-size:20px;color:var(--muted);margin:0;line-height:1.6}
 .rev .ctx mark{background:var(--jade-soft);color:var(--ink);border-radius:3px}
-.rev .blank{color:var(--jade);font-weight:700;letter-spacing:.05em}
 .rev .result{font-weight:700;margin:0;font-size:18px}
 .rev .ans{font-family:"Noto Serif SC","Songti SC",serif;font-size:36px;vertical-align:middle;margin-left:8px}
 .rev #revBack{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%}
@@ -539,12 +539,6 @@ input[type=range]{width:100%;accent-color:var(--jade)}
 @media (max-width:820px){
   #side{position:fixed;right:0;top:0;bottom:0;z-index:35;box-shadow:var(--shadow);width:min(330px,88vw)}
   #info{height:42vh}
-  /* Phone: the word, then its buttons, then the meanings, scrolling together. (With overflow:auto the word's row could collapse to nothing.) */
-  .info-main,.info-main.is-sent{grid-template-columns:1fr;overflow:auto;align-content:start}
-  .ib,.ih{overflow:visible}
-  .info-main .ih{order:0} .info-main .ia{order:1;grid-template-columns:repeat(auto-fill,minmax(130px,1fr))} .info-main .ib{order:2}
-  .info-main.is-sent .ib{order:0}
-  .info-main.word{grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "defs" "acts" "more";grid-template-rows:none}
   .practice{grid-template-columns:1fr;grid-template-rows:minmax(140px,34%) 1fr}
   .wlist{border-right:0;border-bottom:1px solid var(--line)}
 }
@@ -903,6 +897,21 @@ body:not(.info-left) #info.is-idle{height:auto;max-height:50vh}
 .abar{height:8px;border-radius:999px;background:var(--panel-2);overflow:hidden;margin:4px 0 2px}
 .abar i{display:block;height:100%;background:var(--jade);border-radius:999px}
 
+/* Phone mode (body.phone): the photo and, under it, the card for the word tapped. Nothing else. */
+body.phone .bar > :not(#settingsBtn):not(#captureBtn):not(#finishBtn):not(.spacer){display:none !important}
+body.phone #stageBar,body.phone .flip,body.phone #swapOffer .arr,body.phone #side,body.phone #sideBack{display:none !important}
+body.phone #info{order:2;height:40vh;border-bottom:0;border-top:1px solid var(--line)}
+body.phone #info.is-idle{display:none}
+/* Narrow screens and phone mode (body.slim): the word, then its buttons, then the meanings, scrolling together.
+   (With overflow:auto the word's row could collapse to nothing.) :where() keeps these as weak as plain class rules. */
+:where(body.slim) .info-main,:where(body.slim) .info-main.is-sent{grid-template-columns:1fr;overflow:auto;align-content:start}
+:where(body.slim) .ib,:where(body.slim) .ih{overflow:visible}
+:where(body.slim) .info-main .ih{order:0} :where(body.slim) .info-main .ia{order:1;grid-template-columns:repeat(auto-fill,minmax(130px,1fr))} :where(body.slim) .info-main .ib{order:2}
+:where(body.slim) .info-main.is-sent .ib{order:0}
+:where(body.slim) .info-main.word{grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "defs" "acts" "more";grid-template-rows:none}
+body.phone .counter{padding:0 10px;font-size:13px;left:8px;bottom:8px;opacity:.9}
+body.phone .fix .fhead{font-size:0} body.phone .fix .fhead .note{font-size:13px}   /* only the hint */
+body.phone .sgroup:has(#fBar_streak),body.phone #devBox{display:none}
 /* Phone: a dim backdrop behind the word list; a tap on it closes the list. */
 .sideback{position:fixed;inset:0;z-index:34;background:rgba(0,0,0,.28)}
 @media (min-width:821px){.sideback{display:none}}
@@ -968,6 +977,7 @@ body:not(.info-left) #info.is-idle{height:auto;max-height:50vh}
       <div class="seg viewseg" id="viewBtn" role="group" aria-label="Zoom"><button type="button" data-view="left" title="Left page" aria-label="Left page"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="8" height="14" rx="1.5" fill="currentColor" stroke="currentColor" stroke-width="1.8"/><rect x="13" y="5" width="8" height="14" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button><button type="button" data-view="spread" title="Both pages" aria-label="Both pages"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="8" height="14" rx="1.5" fill="currentColor" stroke="currentColor" stroke-width="1.8"/><rect x="13" y="5" width="8" height="14" rx="1.5" fill="currentColor" stroke="currentColor" stroke-width="1.8"/></svg></button><button type="button" data-view="right" title="Right page" aria-label="Right page"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="8" height="14" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="13" y="5" width="8" height="14" rx="1.5" fill="currentColor" stroke="currentColor" stroke-width="1.8"/></svg></button></div>
       <button class="btn" id="tiltBtn" type="button"></button>
     </div>
+    <div class="seg viewseg redrawseg" id="redrawSeg" role="group" aria-label="Redraw characters" hidden><button type="button" data-redraw="redraw" title="Redraw every character in one clean font, switched or as printed. Hold 繁 | 简 to see the photo">Redraw page</button></div>
     <div class="swapoffer" id="swapOffer" role="dialog" aria-labelledby="swapOfferT" hidden><b id="swapOfferT"></b><span id="swapOfferB"></span><div class="row"><button class="btn" type="button" data-swap="off">Not now</button><button class="btn primary" type="button" data-swap="on" id="swapOfferOn"></button></div><i class="arr" aria-hidden="true"></i></div>
     <div class="peekchip" id="peekChip" hidden></div>
     <div class="adjbar" id="adjBar" role="group" aria-label="Adjust photo" hidden>
@@ -976,7 +986,6 @@ body:not(.info-left) #info.is-idle{height:auto;max-height:50vh}
       <div class="adj" id="adj0"><span class="who">Left page</span><button class="btn" type="button" data-side="0" data-step="-0.1" aria-label="Turn left page counterclockwise">⟲</button><input type="range" min="-10" max="10" step="0.1" data-side="0" aria-label="Left page tilt"><button class="btn" type="button" data-side="0" data-step="0.1" aria-label="Turn left page clockwise">⟳</button><output>0.0°</output></div>
       <div class="adj" id="adj1"><span class="who">Right page</span><button class="btn" type="button" data-side="1" data-step="-0.1" aria-label="Turn right page counterclockwise">⟲</button><input type="range" min="-10" max="10" step="0.1" data-side="1" aria-label="Right page tilt"><button class="btn" type="button" data-side="1" data-step="0.1" aria-label="Turn right page clockwise">⟳</button><output>0.0°</output></div>
       <div class="adj"><span class="who">Clean up</span><div class="seg" id="cleanSeg" role="group" aria-label="Clean up"><button type="button" data-clean="0">Off</button><button type="button" data-clean="1">Even</button><button type="button" data-clean="2">Strong</button></div></div>
-      <button class="btn" id="perspBtn" type="button" aria-pressed="false">Fix perspective</button>
       <button class="btn danger-text" id="tiltDelete" type="button">Delete these pages</button>
       <button class="btn" id="tiltCancel" type="button">Cancel</button>
       <button class="btn primary" id="tiltDone" type="button">Done</button>
@@ -1049,11 +1058,10 @@ body:not(.info-left) #info.is-idle{height:auto;max-height:50vh}
       <div class="srow"><label for="fGoal">Daily goal <small>pages</small></label><input id="fGoal" type="number" min="1" max="60" step="1" inputmode="numeric"></div>
       <div class="srow"><span>Characters<small>The script you’re learning</small></span><span class="segr"><label><input type="radio" name="fScript" value="simplified">简体</label><label><input type="radio" name="fScript" value="traditional">繁體</label></span></div>
       <label class="srow"><span>Always show 繁 | 简<small>The switch under every page, also for books in your own script</small></span><input class="sw" id="fSwapAlways" type="checkbox"></label>
-      <label class="srow"><span>Redraw every character<small>When the page is switched, all its characters are redrawn in one font, not just the changed ones, so the text looks even</small></span><input class="sw" id="fSwapAll" type="checkbox"></label>
-      <label class="srow"><span>Redraw text in its own script<small>Pages shown as printed are redrawn in one clean font too. Hold 繁 | 简 to see the photo</small></span><input class="sw" id="fRedrawSame" type="checkbox"></label>
       <div class="srow"><span>Books in the other script<small>Show their pages in your script</small></span><span class="segr"><label><input type="radio" name="fSwapMode" value="ask">Ask</label><label><input type="radio" name="fSwapMode" value="always">Always</label><label><input type="radio" name="fSwapMode" value="never">Never</label></span></div>
       <div class="srow"><label for="fDayStart">New day starts</label><select id="fDayStart"><option value="20">8 pm</option><option value="0">Midnight</option><option value="4">4 am</option></select></div>
       <label class="srow"><span>Icon-only buttons<small>Listen, Save, Write… as just their symbols</small></span><input class="sw" id="fIconActs" type="checkbox"></label>
+      <div class="srow"><span>Layout<small>Phone: just the photo and the word you tap</small></span><span class="segr"><label><input type="radio" name="fLayout" value="auto">Auto</label><label><input type="radio" name="fLayout" value="tablet">Tablet</label><label><input type="radio" name="fLayout" value="phone">Phone</label></span></div>
       <div class="srow"><span>Word panel</span><span class="segr"><label><input type="radio" name="fInfoPos" value="left">Left</label><label><input type="radio" name="fInfoPos" value="top">Top</label></span></div>
       <label class="srow"><span>Write to look up<small>Write a word before its meaning shows</small></span><input class="sw" id="fWriteLookup" type="checkbox"></label>
       <div class="srow"><label for="fStrokeCheck">Stroke checking<small>How closely your strokes must match</small></label><select id="fStrokeCheck"><option value="strict">Strict</option><option value="normal">Normal</option><option value="relaxed">Relaxed</option></select></div>
@@ -1167,7 +1175,7 @@ body:not(.info-left) #info.is-idle{height:auto;max-height:50vh}
     FOUNDATION         basics, storage, dates, pinyin, dictionary, character parts, text model
     SERVICES           Google Vision and Translate, speech, read aloud
     READING A PHOTO    camera, even lighting, photo layout, saved photos
-    SHOWING A PAGE     top bar, layout, overlays, tilt, perspective, clean-up, showSpread
+    SHOWING A PAGE     top bar, layout, overlays, tilt, clean-up, showSpread
     INTERACTION        touch, selections, corrections, word panel, side pane, sharing, Back, keyboard
     LEARNING           known words, stroke practice, sentence cards, review and practice
     REWARDS            seal, daily gift, coins, cookies, shop, zodiac, milestones, festivals
@@ -1188,7 +1196,7 @@ body:not(.info-left) #info.is-idle{height:auto;max-height:50vh}
   RULES
     - Each section starts with a header and a short note. The note says what the section does and what it changes.
     - Code that runs at load time can use only what is above it. Functions that run later (taps, timers) can use anything.
-    - Boxes are stored in the coordinates of the stored photo. Display changes (tilt, perspective, clean-up) never change the stored photo.
+    - Boxes are stored in the coordinates of the stored photo. Display changes (tilt, clean-up) never change the stored photo.
 
   DEBUGGING
     Settings → Developer → Debug mode, or add ?debug to the address. Then reload.
@@ -1263,7 +1271,7 @@ const DEFAULTS = {
   apiKey:'',
   rotate:0, mirror:false, facing:'environment', straighten:true, lighting:false,
   rate:0.85, autoplay:true, goal:4, script:'simplified', voiceURI:'',
-  sentPinyin:false, spokenTones:true, colorWords:false, sideOpen:false, infoOpen:false, writeLookup:false, infoPos:'left', shadow:false, dayStart:20, barHide:[], iconActs:false
+  sentPinyin:false, spokenTones:true, colorWords:false, sideOpen:false, infoOpen:false, writeLookup:false, infoPos:'left', shadow:false, dayStart:20, barHide:[], iconActs:false, layout:'auto'
 };
 function idbOpen() {
   return new Promise((res, rej) => { const r = indexedDB.open('reading-desk', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
@@ -1277,7 +1285,7 @@ const S = {
   settings:(({ aiKey, aiModel, askAI, defLang, ...rest }) => ({ ...DEFAULTS, ...rest }))(storedSettings),
   words:load(LS.words, []), stats:load(LS.stats, { days:{} }),
   tcache:load(LS.tcache, {}), pend:{}, wrote:new Set(), lex:load(LS.lex, {}), known:load(LS.known, {}), notes:load(LS.notes, {}), favs:load(LS.favs, []), sideTab:'words', mt:{}, wk:load(LS.wk, {}),
-  spread:null, model:null, imgW:0, imgH:0, imgURL:null, view:'spread',
+  spread:null, model:null, imgW:0, imgH:0, imgURL:null, view:'spread', zoom:1,
   sel:null, info:null,
   dictS:null, dictT:null, dictState:'loading', lexMax:0,
   voices:[], warnedVoice:false,
@@ -1290,13 +1298,10 @@ if ((storedSettings.v || 0) < 3) { S.settings.colorWords = false; S.settings.v =
 if ((S.settings.v || 0) < 4) { S.settings.infoPos = 'left'; S.settings.v = 4; try { localStorage.setItem(LS.settings, JSON.stringify(S.settings)); } catch (e) {} } // the panel moved to the left by default
 // The top-bar items that can be hidden (S.settings.barHide). 'alert' was called 'coins' when it only showed coins.
 const BAR_ITEMS = ['streak', 'pages', 'desk', 'alert', 'finish', 'words'];
-const migrateBar = st => { if (st.barHide?.includes('coins')) st.barHide = st.barHide.map(k => k === 'coins' ? 'alert' : k); };
-if (S.settings.barHide?.includes('coins')) { migrateBar(S.settings); try { localStorage.setItem(LS.settings, JSON.stringify(S.settings)); } catch (e) {} }
 // Each saved word keeps its own underline color.
 const MARK_COLORS = ['#D99A00', '#2B6FD6', '#D6336C', '#1E9A50', '#7B4BD1', '#E2600B', '#0F9AA0'];
 S.words.slice().reverse().forEach((w, i) => { if (w.c == null) w.c = i % MARK_COLORS.length; });
 const nextColor = () => ((S.words[0]?.c ?? -1) + 1) % MARK_COLORS.length;
-const markColor = t => { const w = S.words.find(x => x.w === t); return w ? MARK_COLORS[(w.c || 0) % MARK_COLORS.length] : null; };
 if (S.settings.sideOpen === null) S.settings.sideOpen = false;
 S.settings.infoOpen = false; // the photo gets the whole screen until the first tap
 const saveSettings = () => store(LS.settings, S.settings);
@@ -1313,7 +1318,6 @@ computeLexMax();
 // the app's day changes at that hour: from 8 pm on, it's already tomorrow. Every day key and week uses it.
 const dayShift = () => { const h = S?.settings?.dayStart ?? 20; return (h <= 12 ? -h : 24 - h) * 3600000; };
 const appNow = () => new Date(Date.now() + dayShift());
-const dayStartLabel = () => { const h = S.settings.dayStart ?? 20; return h === 0 ? 'midnight' : new Date(2000, 0, 1, h).toLocaleTimeString(undefined, { hour:'numeric' }); };
 const dayKey = (d = appNow()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 function todayStats() { const k = dayKey(); if (!S.stats.days[k]) S.stats.days[k] = { pages:0, lookups:0 }; return S.stats.days[k]; }
 const weekKey = d => { const x = new Date(d); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return dayKey(x); };
@@ -1655,30 +1659,32 @@ function buildModel(raw) {
   });
   return { chars, sentences, words };
 }
-// Every character that can be redrawn as itself: Chinese, with a box, and read with confidence.
-function addAllChars(paint, raw) {
-  raw.forEach((c, i) => { if (!paint.has(i) && isCJK(c.ch) && c.box && !(typeof c.conf === 'number' && c.conf < LOW_CONF)) paint.set(i, c.ch); });
+// Every character that can be redrawn as itself: Chinese, with a box, and read with confidence,
+// or unsure alone but part of a dictionary word with its neighbours (島 in 島弧), so almost surely right.
+function addAllChars(paint, raw, m) {
+  const inWord = i => S.dictState === 'ready' && m.words[m.chars[i].w]?.idx.length > 1;
+  raw.forEach((c, i) => { if (!paint.has(i) && isCJK(c.ch) && c.box && (!(typeof c.conf === 'number' && c.conf < LOW_CONF) || inWord(i))) paint.set(i, c.ch); });
   return paint;
 }
 function rebuild() {
   if (!S.spread) return;
   const raw = displayChars(S.spread); let m = buildModel(raw);
   // A page whose script can't be told (too few characters that differ) counts as yours when the switch is always shown.
-  S.printed = printedScript(raw) || ((S.settings.swapAlways || S.settings.redrawSame) && S.dictState === 'ready' ? learnerScript() : null); S.swap = null;
+  S.printed = printedScript(raw) || ((S.settings.swapAlways || S.settings.redraw) && S.dictState === 'ready' ? learnerScript() : null); S.swap = null;
   if (swapWanted()) {   // the page in the other script: the photo is repainted to match
     const t = swapTargets(m);
     if (t.size) {
       // paint: what is drawn on the photo, the changed characters, or with "Redraw every character" all of them, so the page looks of a piece.
       const paint = new Map(t);
-      if (S.settings.swapRedrawAll) addAllChars(paint, raw);
+      if (S.settings.redraw) addAllChars(paint, raw, m);
       S.swap = { map:t, paint, from:new Map([...paint.keys()].map(i => [i, raw[i].ch])), to:flipOf(S.printed) };
       // The words you tap, save and know are always in the script you're learning: converted for a foreign book;
       // for a book in your own script shown in the other one, only the photo changes (the word card shows the other form in grey).
       if (S.swap.to === learnerScript()) m = buildModel(raw.map((c, i) => t.has(i) ? { ...c, ch:t.get(i) } : c));
     }
   }
-  if (!S.swap && S.settings.redrawSame) {   // "Redraw text in its own script": the same characters, in one clean font
-    const paint = addAllChars(new Map(), raw);
+  if (!S.swap && S.settings.redraw) {   // as printed: the same characters, in one clean font
+    const paint = addAllChars(new Map(), raw, m);
     if (paint.size) S.swap = { map:new Map(), paint, from:new Map(paint), to:S.printed || learnerScript(), same:true };
   }
   S.model = m; drawTints(); drawHighlights(); updateProgress(); updateScriptSeg(); paintSwap();
@@ -1858,7 +1864,7 @@ async function toBatch(files) {
   for (const file of files) { try { items.push({ file, thumb:await createImageBitmap(file, { resizeWidth:480, resizeQuality:'medium' }), rot:S.settings.rotate || 0 }); } catch (e) {} }
   busy(false);
   if (!items.length) { toast('Those photos couldn’t be opened. Try JPEG or PNG.', 5000); return; }
-  stopCamera(); S.batch = items; S.revMir = !!S.settings.mirror; S.revStraight = !!S.settings.straighten; S.revOne = !!S.settings.onePage; $('#pageBtn').setAttribute('aria-pressed', String(S.revOne));
+  stopCamera(); S.batch = items; S.revMir = !!S.settings.mirror; S.revStraight = !!S.settings.straighten; S.revOne = onePageDefault(); $('#pageBtn').setAttribute('aria-pressed', String(S.revOne));
   $('#straightBtn').setAttribute('aria-pressed', String(S.revStraight));
   setCapMode('batch'); S.batch = items; $('#readBtn').textContent = `Read ${items.length} photos`; drawBatch();
 }
@@ -1888,7 +1894,7 @@ $('#capBook').addEventListener('change', async e => {
   else S.addTo = e.target.value;
   fillCapBook();
 });
-async function openCapture() { fillCapBook(); openSheet(capSheet); setCapMode('live'); $('#guide span').textContent = S.settings.onePage ? 'Fit the page inside the frame' : 'Line up the spine with the center line'; await startCamera(); }
+async function openCapture() { fillCapBook(); openSheet(capSheet); setCapMode('live'); $('#guide span').textContent = onePageDefault() ? 'Fit the page inside the frame' : 'Line up the spine with the center line'; await startCamera(); }
 function closeCapture() { stopCamera(); S.raw = null; closeSheet(capSheet); }
 async function shoot() {
   if (!S.stream) return;
@@ -1901,7 +1907,7 @@ async function shoot() {
   if (!bmp) { try { bmp = await createImageBitmap(video); } catch (e) { const c = document.createElement('canvas'); c.width = video.videoWidth; c.height = video.videoHeight; c.getContext('2d').drawImage(video, 0, 0); bmp = c; } }
   stopCamera(); toReview(bmp);
 }
-function toReview(src) { S.raw = src; S.revOne = !!S.settings.onePage; $('#pageBtn').setAttribute('aria-pressed', String(S.revOne)); S.revRot = S.settings.rotate || 0; S.revMir = !!S.settings.mirror; S.revStraight = !!S.settings.straighten; $('#straightBtn').setAttribute('aria-pressed', String(S.revStraight)); setCapMode('review'); drawReview(); }
+function toReview(src) { S.raw = src; S.revOne = onePageDefault(); $('#pageBtn').setAttribute('aria-pressed', String(S.revOne)); S.revRot = S.settings.rotate || 0; S.revMir = !!S.settings.mirror; S.revStraight = !!S.settings.straighten; $('#straightBtn').setAttribute('aria-pressed', String(S.revStraight)); setCapMode('review'); drawReview(); }
 function drawTransformed(src, rot, mirror, maxEdge) {
   const sw = src.width, sh = src.height, swap = rot % 180 !== 0, w = swap ? sh : sw, h = swap ? sw : sh;
   const sc = Math.min(1, maxEdge / Math.max(w, h));
@@ -2248,7 +2254,7 @@ async function readPhoto(src, rot, mirror, straighten, onePage) {
   const blob0 = await canvasBlob(c, 'image/jpeg', 0.9);
   let fta;
   try { fta = await visionOCR(await blobB64(blob0)); }
-  finally { if (S.settings.devVision && S.lastVision) saveVisionReply(c, rot, mirror, straighten); }
+  finally { if (S.settings.devVision && S.lastVision) saveVisionReply(c, rot, mirror, straighten, onePage); }
   if (!fta) throw new Error('No text found. Check focus and lighting, then try again.');
   return spreadFromVision(c, blob0, fta, straighten, onePage);
 }
@@ -2267,7 +2273,7 @@ function spreadFromVision(c, blob0, fta, straighten, onePage) {
 async function readPhotos(items) {
   if (!S.settings.apiKey) { toast('Add your Google Cloud API key in Settings first.', 5000); openSettings(); return; }
   stopCamera(); S.batchStop = false;
-  S.settings.rotate = items[0].rot; S.settings.mirror = S.revMir; S.settings.straighten = S.revStraight; S.settings.onePage = S.revOne; saveSettings();
+  S.settings.rotate = items[0].rot; S.settings.mirror = S.revMir; S.settings.straighten = S.revStraight; if (!phone()) S.settings.onePage = S.revOne; saveSettings();
   const added = [], failed = [];
   for (let i = 0; i < items.length && !S.batchStop; i++) {
     busy(`Reading photo ${i + 1} of ${items.length}…`, true); await nextFrame();
@@ -2284,7 +2290,7 @@ async function readPhotos(items) {
 async function commitCapture() {
   if (!S.raw) return;
   if (!S.settings.apiKey) { toast('Add your Google Cloud API key in Settings first.', 5000); openSettings(); return; }
-  S.settings.rotate = S.revRot; S.settings.mirror = S.revMir; S.settings.straighten = S.revStraight; S.settings.onePage = S.revOne; saveSettings();
+  S.settings.rotate = S.revRot; S.settings.mirror = S.revMir; S.settings.straighten = S.revStraight; if (!phone()) S.settings.onePage = S.revOne; saveSettings();
   try {
     busy('Reading the pages…'); await nextFrame();
     const sp = await readPhoto(S.raw, S.revRot, S.revMir, S.revStraight, S.revOne);
@@ -2450,13 +2456,19 @@ function updateBar() {
   $('#keyNote').hidden = true; if (!$('#empty').hidden) renderSteps(); // the first-run steps replace the old key note
   applyPanels();
 }
+// Phone mode: only the photo and the word card under it. On by itself on a touch screen whose short side is
+// at most 600px; the Layout setting can force it on or off.
+const coarse = matchMedia('(pointer: coarse)');
+const phone = () => S.settings.layout === 'phone' || (S.settings.layout !== 'tablet' && Math.min(innerWidth, innerHeight) <= 600 && coarse.matches);
+const onePageDefault = () => !!S.settings.onePage || phone();   // a phone photographs one page; its choice isn't saved
 function applyPanels() {
-  const left = S.settings.infoPos === 'left' && innerWidth >= 820, app = $('#app'), col = $('#col');
+  const ph = phone(); document.body.classList.toggle('phone', ph); document.body.classList.toggle('slim', ph || narrow());
+  const left = !ph && S.settings.infoPos === 'left' && !narrow(), app = $('#app'), col = $('#col');
   document.body.classList.toggle('info-left', left);
   if (left) { if (info.parentElement !== app) app.insertBefore(info, col); }
   else if (info.parentElement !== col) col.insertBefore(info, $('#stageWrap'));
-  info.hidden = !(S.spread || S.info) || !S.settings.infoOpen;
-  side.hidden = !S.settings.sideOpen; syncSideBack();
+  info.hidden = ph ? !S.info : !(S.spread || S.info) || !S.settings.infoOpen;
+  side.hidden = ph || !S.settings.sideOpen; syncSideBack();
   layout(false);
 }
 function toggleDetails(open) {
@@ -2544,19 +2556,40 @@ async function undoFinish(sp, quiet) {
 
 /* ================= Layout ================= */
 // layout() fits the photo to the free space and keeps the selection in view.
+// The page's width at zoom 1: the whole photo in view (a phone fits the width and scrolls down);
+// the left or right page view twice that.
+function baseWidth() {
+  const W = stage.clientWidth, H = stage.clientHeight, pad = 16, ar = S.imgW / S.imgH;
+  const fitW = Math.max(120, phone() ? W - pad * 2 : Math.min(W - pad * 2, (H - pad * 2) * ar));
+  return S.view === 'spread' ? fitW : Math.min(2 * (W - pad * 2), fitW * 2.2);
+}
 function layout(scrollTo) {
   if (!S.spread) return;
   const W = stage.clientWidth, H = stage.clientHeight, pad = 16, ar = S.imgW / S.imgH;
-  const fitW = Math.max(120, Math.min(W - pad * 2, (H - pad * 2) * ar));
-  const w = S.view === 'spread' ? fitW : Math.min(2 * (W - pad * 2), fitW * 2.2), h = w / ar;
+  const w = baseWidth() * S.zoom, h = w / ar;
   const ww = Math.max(W, w + pad * 2), wh = Math.max(H, h + pad * 2);
   wrap.style.width = ww + 'px'; wrap.style.height = wh + 'px';
   page.style.width = w + 'px'; page.style.height = h + 'px';
   page.style.left = (ww - w) / 2 + 'px'; page.style.top = (wh - h) / 2 + 'px';
   if (scrollTo) { stage.scrollTop = 0; stage.scrollLeft = S.view === 'right' ? stage.scrollWidth : 0; }
 }
+// Phone: open zoomed to the text, so a page photographed with a margin of table or hand reads at a usable size.
+// The 2nd to 98th percentile edges, so a stray mark at the border doesn't count.
+function fitText() {
+  const bs = S.model?.chars.map(c => c.box).filter(Boolean); if (!bs || bs.length < 10) return;
+  const q = (a, f) => a.sort((x, y) => x - y)[Math.floor(f * (a.length - 1))];
+  const x0 = q(bs.map(b => b.x0), 0.02), x1 = q(bs.map(b => b.x1), 0.98), y0 = q(bs.map(b => b.y0), 0.02);
+  const h = q(bs.map(b => b.y1 - b.y0), 0.5), k1 = baseWidth() / S.imgW;   // no larger than 28px characters
+  S.zoom = clamp(Math.min(S.imgW / Math.max(1, x1 - x0) * 0.94, 28 / Math.max(1, h * k1)), 1, 3); layout(false);
+  S.fitAt = stage.clientWidth;   // fitted again when the width changes (the phone turns)
+  const r = page.getBoundingClientRect(), st = stage.getBoundingClientRect(), k = r.width / S.imgW;
+  // Vertical text reads from the right: show its first column
+  stage.scrollLeft += S.spread.vertical ? r.left + x1 * k - st.right + 10 : r.left + x0 * k - st.left - 10;
+  stage.scrollTop += r.top + y0 * k - st.top - 10;
+}
+const fitsText = () => phone() && !!S.spread?.onePage;
 function setView(v) {
-  S.view = v;
+  S.view = v; S.zoom = 1; S.fitAt = 0;
   const vb = $('#viewBtn'); vb.hidden = !!S.spread?.onePage;   // left page, both, right page; one-page photos need none
   vb.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === (v || 'spread'))));
   layout(true);
@@ -2582,7 +2615,7 @@ const flipOf = k => k === 's' ? 't' : 's';
 // foreign: this page is printed in the other script from the one you're learning.
 // The switch shows on a foreign page, or on every page with Settings "Always show 繁 | 简".
 const foreign = () => !!S.printed && S.printed !== learnerScript();
-const otherScript = () => !!(S.spread && S.printed && (foreign() || S.settings.swapAlways || S.settings.redrawSame));
+const otherScript = () => !!(S.spread && S.printed && (foreign() || S.settings.swapAlways || S.settings.redraw));
 // How many characters exist only in traditional (t) or only in simplified (s).
 function scriptCounts(chs) {
   let t = 0, s = 0;
@@ -2645,6 +2678,8 @@ function setSwapChoice(on) {
 function updateScriptSeg() {
   const seg = $('#scriptSeg'), show = otherScript(), on = show && swapWanted();
   seg.hidden = !show;
+  const rs = $('#redrawSeg'); rs.hidden = !S.spread;
+  rs.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(!!S.settings[b.dataset.redraw])));
   seg.querySelectorAll('button').forEach(b => { const mine = b.dataset.script === (on ? flipOf(S.printed) : S.printed); b.setAttribute('aria-pressed', String(mine)); b.classList.toggle('rp', mine && !!S.swap); });
   const offer = $('#swapOffer'), ask = show && foreign() && !swapChoice() && (S.settings.swapMode || 'ask') === 'ask';
   offer.hidden = !ask;
@@ -2668,6 +2703,7 @@ $('#scriptSeg').addEventListener('click', e => {
   if (segPeeked) { segPeeked = false; return; }   // that was a hold, not a tap
   const b = e.target.closest('[data-script]'); if (b && otherScript()) setSwapChoice(b.dataset.script !== S.printed);
 });
+$('#redrawSeg').addEventListener('click', e => { const b = e.target.closest('[data-redraw]'); if (!b) return; S.settings[b.dataset.redraw] = !S.settings[b.dataset.redraw]; saveSettings(); rebuild(); });
 $('#swapOffer').addEventListener('click', e => { const b = e.target.closest('[data-swap]'); if (b) setSwapChoice(b.dataset.swap === 'on'); });
 // See the page as printed while the switch (or the Shift key) is held down.
 function peek(on) {
@@ -2735,7 +2771,7 @@ async function renderSwap(baseURL, swap, page) {   // page: the model's characte
   // A photo's blur makes everything measure heavier, so compare with the page itself: a paragraph clearly heavier than the page's text is bold.
   const pageRatio = median([...boldPara.values()].flat());
   for (const [p2, r] of boldPara) boldPara.set(p2, r.length >= 3 && median(r) >= pageRatio * 1.3);   // two characters are too few to tell
-  for (const j of jobs) repaintChar(g, j.b, j.ch, j.old, j.side, em, fam, famFrom, W, H, boldPara.get(j.c.para) ? 700 : 500, j.opt);
+  for (const j of jobs) repaintChar(g, j.b, j.ch, j.old, j.side, em, fam, famFrom, W, H, boldPara.get(j.c.para) && j.m?.photo / j.m?.bold >= pageRatio * 1.1 ? 700 : 500, j.opt);   // bold only where its own strokes are heavy too
   return URL.createObjectURL(await canvasBlob(cv, 'image/jpeg', 0.92));
 }
 // With wt null it only measures: the photo's ink, and the printed character drawn bold, both at the halfway darkness.
@@ -2755,6 +2791,7 @@ function repaintChar(g, b, ch, old, side, em, fam, famFrom, W, H, wt, opt = {}) 
   const others = (opt.others || []).map(o => ({ x:o.x - X0, y:o.y - Y0 })), tx = cx - X0, ty = cy - Y0;
   const mine = (x, y) => { const dm = (x - tx) ** 2 + (y - ty) ** 2; return others.every(o => (x - o.x) ** 2 + (y - o.y) ** 2 > dm); };
   const own = new Uint8Array(n), inkL = [], seen = new Uint8Array(n), stack = [];
+  let boxDark = 0; for (let y = by0; y < by1; y++) for (let x = bx0; x < bx1; x++) boxDark += dark[y * w + x]; boxDark /= Math.max(1, (bx1 - bx0) * (by1 - by0));
   for (let y0 = by0; y0 < by1; y0++) for (let x0 = bx0; x0 < bx1; x0++) {
     const j0 = y0 * w + x0; if (!dark[j0] || seen[j0]) continue;
     const comp = []; seen[j0] = 1; stack.push(j0);
@@ -2763,8 +2800,12 @@ function repaintChar(g, b, ch, old, side, em, fam, famFrom, W, H, wt, opt = {}) 
     let sx = 0, sy = 0, cx0 = w, cy0 = h, cx1 = 0, cy1 = 0;
     for (const j of comp) { const x = j % w, y = (j / w) | 0; sx += x; sy += y; if (x < cx0) cx0 = x; if (x > cx1) cx1 = x; if (y < cy0) cy0 = y; if (y > cy1) cy1 = y; }
     // a line much longer than a character (a speech bubble's outline, a panel border), or a dark area running out of the patch
-    // (a coloured background), isn't a stroke: left alone
-    if (cx1 - cx0 > 1.5 * size || cy1 - cy0 > 1.5 * size || cx0 === 0 || cy0 === 0 || cx1 === w - 1 || cy1 === h - 1) continue;
+    // (a coloured background), isn't a stroke: left alone. But tight or blurry text runs into its neighbours: then the part
+    // in this box and nearer this character is, unless the box is mostly dark (a background, not strokes).
+    if (cx1 - cx0 > 1.5 * size || cy1 - cy0 > 1.5 * size || cx0 === 0 || cy0 === 0 || cx1 === w - 1 || cy1 === h - 1) {
+      if (boxDark < 0.5) for (const j of comp) { const x = j % w, y = (j / w) | 0; if (x >= bx0 && x < bx1 && y >= by0 && y < by1 && mine(x, y)) { own[j] = 1; inkL.push(j); } }
+      continue;
+    }
     const mx = 0.35 * size, ccx = sx / comp.length, ccy = sy / comp.length;   // centred near the box: a print texture's dots beside it aren't strokes
     if (ccx < bx0 - mx || ccx > bx1 + mx || ccy < by0 - mx || ccy > by1 + mx) continue;
     if (mine(sx / comp.length, sy / comp.length)) for (const j of comp) { const x = j % w, y = (j / w) | 0; if (mine(x, y) || (x >= bx0 && x < bx1 && y >= by0 && y < by1)) { own[j] = 1; inkL.push(j); } }
@@ -2772,7 +2813,7 @@ function repaintChar(g, b, ch, old, side, em, fam, famFrom, W, H, wt, opt = {}) 
   if (!inkL.length) return;
   { let ax0 = w, ay0 = h, ax1 = 0, ay1 = 0; for (const j of inkL) { const x = j % w, y = (j / w) | 0; if (x < ax0) ax0 = x; if (x > ax1) ax1 = x; if (y < ay0) ay0 = y; if (y > ay1) ay1 = y; }
     const inkSide = Math.max(ax1 - ax0 + 1, ay1 - ay0 + 1), mg = g.measureText ? (() => { const c = document.createElement('canvas').getContext('2d'); c.font = `500 100px ${fam}`; const t = c.measureText(ch); return Math.max(t.actualBoundingBoxLeft + t.actualBoundingBoxRight, t.actualBoundingBoxAscent + t.actualBoundingBoxDescent) / 100; })() : em;
-    size = clamp(inkSide / (mg || em), size * 0.85, size); }   // the new character spans what the old one did, never more than its neighbours
+    if (inkSide > 0.5 * Math.max(b.x1 - b.x0, b.y1 - b.y0)) size = clamp(inkSide / (mg || em), Math.min(size, Math.max(b.x1 - b.x0, b.y1 - b.y0) / em) * 0.85, size); }   // the new character spans what the old one did, never more than its neighbours; small print (a note in brackets) stays small
   inkL.sort((p, q) => L[p] - L[q]);
   const darkest = inkL.slice(0, Math.max(1, Math.floor(inkL.length * 0.04))), ink = [0, 1, 2].map(ch => median(darkest.map(j => px[j * 4 + ch])));
   // paper: a plane fitted to the pixels around the box that aren't ink, plus the photo's grain
@@ -2780,7 +2821,7 @@ function repaintChar(g, b, ch, old, side, em, fam, famFrom, W, H, wt, opt = {}) 
   const R = Math.max(5, Math.round(size * 0.18));
   for (let y = Math.max(0, by0 - R); y < Math.min(h, by1 + R); y++) for (let x = Math.max(0, bx0 - R); x < Math.min(w, bx1 + R); x++) { const j = y * w + x; if (dark[j] || (x >= bx0 - 2 && x < bx1 + 2 && y >= by0 - 2 && y < by1 + 2)) continue; ring.push(j); }
   const plane = fitPlane(ring, w, px), resid = ring.length ? Math.min(3, Math.sqrt(ring.reduce((a, j) => { const v = L[j] - planeL(plane, j % w, (j / w) | 0); return a + v * v; }, 0) / ring.length)) : 0;
-  // A character drawn centred on the old box and tilted like its line: its coverage, softened a touch like the camera's.
+  // A character drawn centred on the old box and tilted like its line: its coverage, left crisp.
   const draw = (c2, wt, f2) => {
     const gc = document.createElement('canvas'); gc.width = w; gc.height = h;
     const gx = gc.getContext('2d', { willReadFrequently:true }); gx.font = `${wt} ${size}px ${f2}`; gx.fillStyle = '#fff';
@@ -2789,7 +2830,7 @@ function repaintChar(g, b, ch, old, side, em, fam, famFrom, W, H, wt, opt = {}) 
     gx.fillText(c2, -(t.actualBoundingBoxRight - t.actualBoundingBoxLeft) / 2, -(t.actualBoundingBoxDescent - t.actualBoundingBoxAscent) / 2);
     const ga = gx.getImageData(0, 0, w, h).data, A0 = new Float32Array(n);
     for (let j = 0; j < n; j++) A0[j] = ga[j * 4 + 3] / 255;
-    return soften(A0, w, h);
+    return A0;
   };
   const area = A => { let k2 = 0; for (let j = 0; j < n; j++) if (A[j] > 0.5) k2++; return k2; };
   // How heavy the print is: the photo's ink against the printed character drawn by us.
@@ -2797,9 +2838,8 @@ function repaintChar(g, b, ch, old, side, em, fam, famFrom, W, H, wt, opt = {}) 
   const inkLum = 0.299 * ink[0] + 0.587 * ink[1] + 0.114 * ink[2], mid = (paperL + inkLum) / 2;
   let photo = 0; for (const j of inkL) if (L[j] < mid) photo++;
   if (!wt) { const bold = old ? area(draw(old, 700, famFrom)) : 0; return { photo, bold }; }
-  const fitA = old ? area(draw(old, wt, famFrom)) : 0, A = draw(ch, wt, fam);
-  const f = photo && fitA ? clamp(photo / fitA, 0.6, 1) : 1;   // still heavier than the print: lighter strokes
-  for (let j = 0; j < n; j++) A[j] = A[j] < 0.02 ? 0 : Math.min(1, A[j] * 1.15 * f);
+  const A = draw(ch, wt, fam);
+  for (let j = 0; j < n; j++) A[j] = A[j] < 0.02 ? 0 : Math.min(1, A[j] * 1.15);
   // erase the old strokes (grown a pixel and softened) with paper; every other pixel stays as photographed; then the new ink on top
   // Only the changed pixels are written, on a layer drawn over the picture: writing the whole patch back would shift its colours a little.
   const O = boxBlur(dilate(Float32Array.from(own), w, h), w, h), out = new ImageData(w, h), op = out.data;
@@ -2831,7 +2871,6 @@ function solve3(A, b) {
 const planeL = (p, x, y) => 0.299 * (p[0][0] + p[0][1] * x + p[0][2] * y) + 0.587 * (p[1][0] + p[1][1] * x + p[1][2] * y) + 0.114 * (p[2][0] + p[2][1] * x + p[2][2] * y);
 function dilate(M, w, h) { const o = new Float32Array(M.length); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { let v = 0; for (let dy = -1; dy <= 1 && !v; dy++) for (let dx = -1; dx <= 1; dx++) { const X = x + dx, Y = y + dy; if (X >= 0 && Y >= 0 && X < w && Y < h && M[Y * w + X]) { v = 1; break; } } o[y * w + x] = v; } return o; }
 function boxBlur(M, w, h) { const o = new Float32Array(M.length); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { let s = 0, c = 0; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const X = x + dx, Y = y + dy; if (X >= 0 && Y >= 0 && X < w && Y < h) { s += M[Y * w + X]; c++; } } o[y * w + x] = s / c; } return o; }
-function soften(M, w, h) { const o = new Float32Array(M.length), k = [1, 2, 1]; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { let s = 0, c = 0; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const X = x + dx, Y = y + dy; if (X < 0 || Y < 0 || X >= w || Y >= h) continue; const wt = k[dx + 1] * k[dy + 1]; s += M[Y * w + X] * wt; c += wt; } o[y * w + x] = s / c; } return o; }
 const gauss = () => { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
 
 /* ================= Page overlays ================= */
@@ -2888,7 +2927,7 @@ function ensureVisible(idx) {
 
 /* ================= Showing a page ================= */
 // A spread is one photo of two book pages. Stored boxes are in the stored photo’s coordinates.
-// The display applies perspective, then tilt, then clean-up. displayChars maps the boxes the same way.
+// The display applies tilt, then clean-up. displayChars maps the boxes the same way.
 /* ================= Tilt ================= */
 // Each page turns around its own center by S.spread.adj[side] degrees. tiltBox moves a box the same way.
 function sideSplit(sp) {
@@ -2913,109 +2952,7 @@ function tiltBox(box, side, sp, deg, inverse) {
   const w = box.x1 - box.x0, h = box.y1 - box.y0, mx = (x0 + x1) / 2, my = (y0 + y1) / 2;
   return { x0:mx - w / 2, y0:my - h / 2, x1:mx + w / 2, y1:my + h / 2 };
 }
-/* ================= Perspective ================= */
-// fitPerspective fits the side margins and the first and last lines of each page.
-// A homography maps that four-sided area to a rectangle. Character boxes use the same map.
-function homography(src, dst) {
-  const A = [], b = [];
-  for (let i = 0; i < 4; i++) { const [x, y] = src[i], [u, v] = dst[i]; A.push([x, y, 1, 0, 0, 0, -u * x, -u * y]); b.push(u); A.push([0, 0, 0, x, y, 1, -v * x, -v * y]); b.push(v); }
-  for (let c = 0; c < 8; c++) {
-    let p = c; for (let r = c + 1; r < 8; r++) if (Math.abs(A[r][c]) > Math.abs(A[p][c])) p = r;
-    [A[c], A[p]] = [A[p], A[c]]; [b[c], b[p]] = [b[p], b[c]];
-    const d = A[c][c]; if (Math.abs(d) < 1e-12) return null;
-    for (let r = 0; r < 8; r++) if (r !== c) { const f = A[r][c] / d; if (!f) continue; for (let k = c; k < 8; k++) A[r][k] -= f * A[c][k]; b[r] -= f * b[c]; }
-  }
-  return [...b.map((v, i) => v / A[i][i]), 1];
-}
-const hApply = (H, x, y) => { const w = H[6] * x + H[7] * y + H[8]; return [(H[0] * x + H[1] * y + H[2]) / w, (H[3] * x + H[4] * y + H[5]) / w]; };
-function mapBox(H, b) {
-  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
-  for (const [px, py] of [[b.x0, b.y0], [b.x1, b.y0], [b.x1, b.y1], [b.x0, b.y1]]) { const [X, Y] = hApply(H, px, py); x0 = Math.min(x0, X); y0 = Math.min(y0, Y); x1 = Math.max(x1, X); y1 = Math.max(y1, Y); }
-  return { x0, y0, x1, y1 };
-}
-const rectOf = q => { const L = (q[0][0] + q[3][0]) / 2, R = (q[1][0] + q[2][0]) / 2, T = (q[0][1] + q[1][1]) / 2, B = (q[3][1] + q[2][1]) / 2; return [[L, T], [R, T], [R, B], [L, B]]; };
-const perspCache = new WeakMap();
-// persp = { 0: [TL, TR, BR, BL] or null, 1: ... } in the stored photo's coordinates
-function perspFor(persp, sp) {
-  if (!persp) return null;
-  if (perspCache.has(persp)) return perspCache.get(persp);
-  const out = {}; let any = false;
-  for (const sd of [0, 1]) {
-    const q = persp[sd]; out[sd] = null; if (!q) continue;
-    const r = rectOf(q), H = homography(q, r), Hinv = homography(r, q);
-    if (H && Hinv) { out[sd] = { H, Hinv }; any = true; }
-  }
-  const res = any ? out : null; perspCache.set(persp, res); return res;
-}
 const median = a => { const b = a.slice().sort((x, y) => x - y); return b.length ? b[b.length >> 1] : 0; };
-// Least-squares line value = a*t + b over [t, value] points; drops outliers once.
-function robustFit(pts, tol) {
-  const fit = P => { const n = P.length; if (n < 2) return null; let st = 0, sv = 0, stt = 0, stv = 0; for (const [t, v] of P) { st += t; sv += v; stt += t * t; stv += t * v; } const den = n * stt - st * st; if (Math.abs(den) < 1e-9) return null; const a = (n * stv - st * sv) / den; return { a, b:(sv - a * st) / n }; };
-  let f = fit(pts); if (!f) return null;
-  const keep = pts.filter(([t, v]) => Math.abs(f.a * t + f.b - v) <= tol);
-  if (keep.length >= 3 && keep.length < pts.length) f = fit(keep) || f;
-  return pts.length >= 3 ? f : null;
-}
-function fitPerspective(sp) {
-  const res = {}; let any = false;
-  for (const sd of [0, 1]) {
-    res[sd] = null;
-    const byLine = new Map();
-    for (const c of sp.chars) if (c.box && isCJK(c.ch) && charSide(c, sp) === sd) { if (!byLine.has(c.line)) byLine.set(c.line, []); byLine.get(c.line).push(c); }
-    const first = new Map(), last = new Map();
-    for (const [ln, cs] of byLine) { const p = cs[0].para; first.set(p, Math.min(first.get(p) ?? Infinity, ln)); last.set(p, Math.max(last.get(p) ?? -Infinity, ln)); }
-    const lines = [...byLine].filter(([, cs]) => cs.length >= 4).map(([ln, cs]) => {
-      cs.sort((a, b) => a.box.x0 - b.box.x0);
-      const pts = cs.map(c => [(c.box.x0 + c.box.x1) / 2, (c.box.y0 + c.box.y1) / 2]);
-      return { first:first.get(cs[0].para) === ln, last:last.get(cs[0].para) === ln, x0:cs[0].box.x0, x1:cs[cs.length - 1].box.x1, ya:pts[0][1], yb:pts[pts.length - 1][1], h:median(cs.map(c => c.box.y1 - c.box.y0)), pts };
-    });
-    if (lines.length < 4) continue;
-    const h = median(lines.map(l => l.h));
-    const left = robustFit(lines.filter(l => !l.first).map(l => [l.ya, l.x0]), h * 1.2);
-    const right = robustFit(lines.filter(l => !l.last).map(l => [l.yb, l.x1]), h * 1.2);
-    const byY = lines.slice().sort((a, b) => a.pts[0][1] - b.pts[0][1]);
-    const top = robustFit(byY[0].pts, h), bot = robustFit(byY[byY.length - 1].pts, h);
-    if (!left || !right || !top || !bot) continue;
-    // margin x = a*y + b meets text line y = c*x + d
-    const meet = (m, l) => { const x = (m.a * l.b + m.b) / (1 - m.a * l.a); return [x, l.a * x + l.b]; };
-    const q = [meet(left, top), meet(right, top), meet(right, bot), meet(left, bot)];
-    if (q.some(([x, y]) => !isFinite(x) || !isFinite(y))) continue;
-    const r = rectOf(q), wid = r[1][0] - r[0][0], hei = r[3][1] - r[0][1];
-    if (wid < h * 5 || hei < h * 3) continue;
-    const moved = Math.max(...q.map((p, i) => Math.hypot(p[0] - r[i][0], p[1] - r[i][1])));
-    if (moved < 1 || moved > wid * 0.25) continue;
-    res[sd] = q; any = true;
-  }
-  return any ? res : null;
-}
-const parseRGB = s => (String(s).match(/\d+/g) || [242, 236, 221]).slice(0, 3).map(Number);
-// Renders the photo with each page's perspective fixed. Pixels outside the photo become paper color.
-function renderPersp(src, sp, persp, scale) {
-  const W = sp.w, Hh = sp.h, ow = Math.round(W * scale), oh = Math.round(Hh * scale);
-  const out = document.createElement('canvas'); out.width = ow; out.height = oh;
-  const ctx = out.getContext('2d', { willReadFrequently:true }); ctx.drawImage(src, 0, 0, ow, oh);
-  const P = perspFor(persp, sp); if (!P) return out;
-  const sc = document.createElement('canvas'); sc.width = src.width; sc.height = src.height;
-  const sx = sc.getContext('2d', { willReadFrequently:true }); sx.drawImage(src, 0, 0);
-  const SW = sc.width, SH = sc.height, sd = sx.getImageData(0, 0, SW, SH).data, kx = SW / W, ky = SH / Hh;
-  const fill = parseRGB(sp.fill || paperColor(src)), split = sideSplit(sp), od = ctx.getImageData(0, 0, ow, oh), o = od.data;
-  for (const side of [0, 1]) {
-    const p = P[side]; if (!p) continue;
-    const M = p.Hinv, xa = Math.round((side ? split : 0) * scale), xb = Math.round((side ? W : split) * scale);
-    for (let y = 0; y < oh; y++) {
-      const Y = y / scale;
-      for (let x = xa; x < xb; x++) {
-        const X = x / scale, w = M[6] * X + M[7] * Y + M[8], u = (M[0] * X + M[1] * Y + M[2]) / w * kx, v = (M[3] * X + M[4] * Y + M[5]) / w * ky, i = (y * ow + x) * 4;
-        if (!(u >= 0 && v >= 0 && u < SW - 1 && v < SH - 1)) { o[i] = fill[0]; o[i + 1] = fill[1]; o[i + 2] = fill[2]; o[i + 3] = 255; continue; }
-        const u0 = u | 0, v0 = v | 0, fu = u - u0, fv = v - v0, j = (v0 * SW + u0) * 4, j2 = j + SW * 4;
-        for (let k = 0; k < 3; k++) o[i + k] = (sd[j + k] * (1 - fu) + sd[j + 4 + k] * fu) * (1 - fv) + (sd[j2 + k] * (1 - fu) + sd[j2 + 4 + k] * fu) * fv;
-        o[i + 3] = 255;
-      }
-    }
-  }
-  ctx.putImageData(od, 0, 0);
-  return out;
-}
 /* ================= Clean up and drawing the page ================= */
 // Clean-up levels: 0 off, 1 even lighting, 2 strong (even lighting and darker faint text).
 // setPageImage draws the adjusted photo once and caches it. showSpread opens a photo.
@@ -3063,28 +3000,20 @@ function renderTilted(bmp, sp, adj, scale, fill) {
   return c;
 }
 /* ================= The page as shown ================= */
-// The stored photo is the photo as taken and is never changed. The page is drawn from it in three steps, each of
+// The stored photo is the photo as taken and is never changed. The page is drawn from it in two steps, each of
 // which can be switched off again at any time:
-//   1. perspective (sp.persp), per page
-//   2. turn each page: Straighten's angle (sp.auto, found at import; skipped where perspective already levels the page)
-//      plus your own tilt (sp.adj)
-//   3. crop to the text (sp.crop): each page's text plus CROP_MARGIN; two pages are cut at the gutter and placed side by side.
+//   1. turn each page: Straighten's angle (sp.auto, found at import) plus your own tilt (sp.adj)
+//   2. crop to the text (sp.crop): each page's text plus CROP_MARGIN; two pages are cut at the gutter and placed side by side.
 // Character boxes follow the same steps (displayChars); toStored goes back. Pages from before (no sp.v) were turned
-// and cropped at import: they have no sp.auto and no sp.crop, so only tilt, perspective and clean-up apply to them.
-const tiltOf = sp => [0, 1].map(s => (sp.adj?.[s] || 0) + (sp.straighten && !sp.persp?.[s] ? sp.auto?.[s] || 0 : 0));
+// and cropped at import: they have no sp.auto and no sp.crop, so only tilt and clean-up apply to them.
+const tiltOf = sp => [0, 1].map(s => (sp.adj?.[s] || 0) + (sp.straighten ? sp.auto?.[s] || 0 : 0));
 const canLayout = sp => sp?.v === 2;
-// Boxes after steps 1 and 2 (still in the photo's size).
+// Boxes after step 1 (still in the photo's size).
 function turnedChars(sp) {
-  const P = perspFor(sp.persp, sp), tilt = tiltOf(sp);
-  return sp.chars.map(c => {
-    if (!c.box) return c;
-    const sd = charSide(c, sp); let box = c.box;
-    if (P?.[sd]) box = mapBox(P[sd].H, box);
-    if (tilt[sd]) box = tiltBox(box, sd, sp, tilt[sd]);
-    return { ...c, box };
-  });
+  const tilt = tiltOf(sp);
+  return sp.chars.map(c => { const sd = c.box ? charSide(c, sp) : 0; return c.box && tilt[sd] ? { ...c, box:tiltBox(c.box, sd, sp, tilt[sd]) } : c; });
 }
-// Step 3. parts: one per page (sd 0, 1), or one for all the text (sd -1). r is the part's area in the turned photo,
+// Step 2. parts: one per page (sd 0, 1), or one for all the text (sd -1). r is the part's area in the turned photo,
 // clip the band of the photo it may show (up to the gutter), dx where it goes in the page as shown.
 // sp.crop: true crops to the text (Auto); a frame { x, y, w, h } in the turned photo is a manual crop.
 const isManual = c => !!c && typeof c === 'object';
@@ -3121,21 +3050,17 @@ function displayChars(sp) {
   const chars = turnedChars(sp), f = cropFrame(sp, chars); if (!f) return chars;
   return chars.map(c => { if (!c.box) return c; const p = partOf(f, charSide(c, sp)); return { ...c, box:shiftBox(c.box, p.dx - p.r.x, -p.r.y) }; });
 }
-// The way back, for corrected characters: undo the crop, the turn, then perspective.
+// The way back, for corrected characters: undo the crop, then the turn.
 function toStored(box, sd, sp) {
   if (!box) return box;
   const f = cropFrame(sp); if (f) { const p = partOf(f, sd); box = shiftBox(box, p.r.x - p.dx, p.r.y); }
-  box = tiltBox(box, sd, sp, tiltOf(sp)[sd], true);
-  const P = perspFor(sp.persp, sp);
-  return P?.[sd] ? mapBox(P[sd].Hinv, box) : box;
+  return tiltBox(box, sd, sp, tiltOf(sp)[sd], true);
 }
 const shownSize = sp => { const f = cropFrame(sp); return f ? [f.w, f.h] : [sp.w, sp.h]; };
 function sizeTo(sp) { [S.imgW, S.imgH] = shownSize(sp); layout(); }
-// Draws the page as shown from the stored photo (bmp), at a scale. memo keeps the slow perspective step between previews.
-function renderLook(bmp, sp, scale = 1, memo = {}) {
-  const fill = sp.fill || paperColor(bmp), key = JSON.stringify([sp.persp || 0, scale]);
-  if (sp.persp && memo.key !== key) Object.assign(memo, { key, c:renderPersp(bmp, sp, sp.persp, scale) });
-  const turned = renderTilted(sp.persp ? memo.c : bmp, sp, tiltOf(sp), scale, fill), f = cropFrame(sp);
+// Draws the page as shown from the stored photo (bmp), at a scale.
+function renderLook(bmp, sp, scale = 1) {
+  const fill = sp.fill || paperColor(bmp), turned = renderTilted(bmp, sp, tiltOf(sp), scale, fill), f = cropFrame(sp);
   let c = turned;
   if (f) {
     c = document.createElement('canvas'); c.width = Math.round(f.w * scale); c.height = Math.round(f.h * scale);
@@ -3179,7 +3104,7 @@ async function upgradeSpread(sp) {
     const c = document.createElement('canvas'); c.width = bmp.width; c.height = bmp.height; c.getContext('2d').drawImage(bmp, 0, 0);
     const { chars } = layoutFromVision(c, structuredClone(sp.fta), false, !!sp.onePage, false);
     Object.assign(sp, { v:2, blob:src, chars, w:c.width, h:c.height, auto:autoTilt(sp.fta, c.width, !!sp.onePage, !!sp.vertical), straighten:!!sp.opt?.straighten, crop:!!sp.opt?.crop, adj:[0, 0] });
-    for (const k of ['orig', 'raw', 'opt', 'persp', 'split']) delete sp[k];
+    for (const k of ['orig', 'raw', 'opt', 'split']) delete sp[k];
     if (sp.onePage) sp.split = sp.w;
     sp.lv = LAYOUT_V;
     await idbSet('sp:' + sp.id, sp);
@@ -3190,16 +3115,15 @@ async function upgradeSpread(sp) {
 // Every control changes a draft (S.tilt.look, a copy of the page's settings) and the preview. Done saves the draft,
 // Cancel drops it. The stored photo never changes.
 const pagesWithText = sp => [0, 1].filter(s => sp.chars.some(c => c.box && charSide(c, sp) === s));
-const LOOK = ['adj', 'persp', 'cleanup', 'straighten', 'crop', 'fill'];
+const LOOK = ['adj', 'cleanup', 'straighten', 'crop', 'fill'];
 async function startTilt() {
   const sp = S.spread; if (!sp || S.tilt) return;
   stopReading();
   if (S.mag) toggleMag();
   clearSel();
   const bmp = await createImageBitmap(sp.blob), look = { ...sp, adj:[...(sp.adj || [0, 0])], cleanup:cleanupLevel(sp), fill:sp.fill || paperColor(bmp) };
-  S.tilt = { bmp, look, memo:{}, raf:0 };
+  S.tilt = { bmp, look, raf:0 };
   const pages = pagesWithText(sp), two = pages.length === 2;
-  $('#perspBtn').hidden = !!sp.vertical;
   $('#strTog').hidden = !canLayout(sp) || !!sp.vertical;   // Crop works on every page; Straighten needs the photo as taken
   $('#adjBar .lab').textContent = sp.vertical ? 'Clean up the photo' : 'Turn each page until its lines of text run along the green lines';
   for (const s of [0, 1]) {
@@ -3214,7 +3138,6 @@ async function startTilt() {
 function syncTiltUI() {
   const L = S.tilt.look;
   document.querySelectorAll('#cleanSeg button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.clean === L.cleanup)));
-  $('#perspBtn').setAttribute('aria-pressed', String(!!L.persp));
   $('#strTog').setAttribute('aria-pressed', String(!!L.straighten)); const ck = isManual(L.crop) ? 'manual' : L.crop ? 'auto' : 'off'; document.querySelectorAll('#cropSeg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.crop === ck)));
   for (const s of [0, 1]) {
     const row = $('#adj' + s), v = L.adj[s] || 0;
@@ -3230,17 +3153,17 @@ function drawTiltPreview() {
   cancelAnimationFrame(t.raf);
   t.raf = requestAnimationFrame(() => {
     const r = page.getBoundingClientRect(), scale = Math.min(1, r.width * (devicePixelRatio || 1) / S.imgW);
-    const c = renderLook(t.bmp, t.look, scale, t.memo), pc = $('#tiltCanvas');
+    const c = renderLook(t.bmp, t.look, scale), pc = $('#tiltCanvas');
     if (!pc) return;
     pc.width = c.width; pc.height = c.height; pc.getContext('2d').drawImage(c, 0, 0);
   });
 }
 function setTilt(side, v) { const L = S.tilt?.look; if (!L) return; const adj = [...L.adj]; adj[side] = Math.round(clamp(v, -10, 10) * 10) / 10; setLook({ adj }); }
-// Manual crop: the draft page uncropped (still turned, with perspective), and a frame to drag. The frame starts at the
+// Manual crop: the draft page uncropped (still turned), and a frame to drag. The frame starts at the
 // manual crop, or where Auto crops. It goes into the draft, so Done saves it and Cancel drops it like the rest.
 function openCropView() {
   const L = S.tilt?.look; if (!L || S.cropEd) return;
-  const U = renderLook(S.tilt.bmp, { ...L, crop:false }, 1, {}), f = cropFrame({ ...L, crop:true });
+  const U = renderLook(S.tilt.bmp, { ...L, crop:false }, 1), f = cropFrame({ ...L, crop:true });
   const W = L.w, H = L.h, full = { x0:0, y0:0, x1:W, y1:H };
   const auto = f ? { x0:Math.min(...f.parts.map(p => p.r.x)), y0:Math.min(...f.parts.map(p => p.r.y)), x1:Math.max(...f.parts.map(p => p.r.x + p.r.w)), y1:Math.max(...f.parts.map(p => p.r.y + p.r.h)) } : full;
   const m = L.crop, r = isManual(m) ? { x0:m.x, y0:m.y, x1:m.x + m.w, y1:m.y + m.h } : { ...auto };
@@ -3301,8 +3224,8 @@ const litCache = new Map();
 async function setPageImage() {
   const sp = S.spread; if (!sp) return;
   let url = S.imgURL;
-  if (tiltOf(sp).some(Boolean) || sp.crop || cleanupLevel(sp) || perspFor(sp.persp, sp)) {
-    const key = JSON.stringify([sp.id, tiltOf(sp), sp.persp || 0, sp.crop || false, cleanupLevel(sp), sp.fill || '']);
+  if (tiltOf(sp).some(Boolean) || sp.crop || cleanupLevel(sp)) {
+    const key = JSON.stringify([sp.id, tiltOf(sp), sp.crop || false, cleanupLevel(sp), sp.fill || '']);
     if (!litCache.has(key)) {
       busy('Adjusting the photo…'); await nextFrame();
       try {
@@ -3331,7 +3254,7 @@ async function showSpread(sp) {
   S.sel = null; S.info = null;
   $('#empty').hidden = true; page.classList.add('show'); page.classList.toggle('vert', !!sp.vertical);
   updateBar(); S.resume = null; rebuild(); renderInfo(); renderSide();
-  setView('spread'); requestWake(); updateFlip();
+  setView('spread'); if (fitsText()) fitText(); requestWake(); updateFlip();
   if (!sp.done && sp.maxReached >= 0) {
     const si = S.model.sentences.findIndex((x, i) => i > sp.maxReached && x.hasWords);
     if (si >= 0) { S.resume = si; drawHighlights(); const x = S.model.sentences[si]; requestAnimationFrame(() => ensureVisible(range(x.a, x.b))); }
@@ -3363,7 +3286,7 @@ async function requestWake() {
 }
 for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, () => { if (S.spread) requestWake(); }, { capture:true, passive:true });
 document.addEventListener('visibilitychange', () => { if (document.visibilityState !== 'visible') return; if (S.spread) requestWake(); checkTravel(); });
-addEventListener('resize', () => { applyPanels(); if (pracSheet.classList.contains('open')) renderPane(); });
+addEventListener('resize', () => { applyPanels(); if (fitsText() && S.fitAt && S.fitAt !== stage.clientWidth) fitText(); if (pracSheet.classList.contains('open')) renderPane(); });
 
 
 /* #################  INTERACTION  ################# */
@@ -3429,15 +3352,52 @@ page.addEventListener('pointerup', e => {
 });
 page.addEventListener('pointercancel', e => { pagePointers.delete(e.pointerId); hideLoupe(); if (press) { clearTimeout(press.t); press = null; } });
 page.addEventListener('pointerleave', () => { if (S.mag && !press) hideLoupe(); });
-// Swipe left or right on the page to flip between saved photos.
-let swipe = null;
-stage.addEventListener('touchstart', e => { const t = e.touches[0]; if (e.touches.length !== 1 || S.mag || t.clientX < 24 || t.clientX > innerWidth - 24) { swipe = null; return; } swipe = { x:t.clientX, y:t.clientY, t:performance.now() }; }, { passive:true });
-stage.addEventListener('touchend', e => {
-  if (!swipe) return; const t = e.changedTouches[0], dx = t.clientX - swipe.x, dy = t.clientY - swipe.y, dt = performance.now() - swipe.t; swipe = null;
-  if (dt < 600 && Math.abs(dx) > 90 && Math.abs(dy) < 60 && stage.scrollWidth <= stage.clientWidth + 2) flip(dx < 0 ? 1 : -1);
-}, { passive:true });
-
 page.addEventListener('contextmenu', e => e.preventDefault());
+// Touch on the stage: one finger swipes left or right to flip between saved photos; two fingers pinch.
+// Pinch zoom, as tablet photo and reading apps do it: page zoom is blocked on the stage only (touch-action,
+// preventDefault, gesturestart for iOS), so a pinch resizes only the photo inside the stage and keeps the spot between the fingers under them. One finger
+// still scrolls natively. Ctrl+wheel (a trackpad pinch) does the same on a computer.
+const ZOOM_MAX = 5;
+const pageFrac = (cx, cy) => { const r = page.getBoundingClientRect(); return { fx:(cx - r.left) / r.width, fy:(cy - r.top) / r.height }; };
+function zoomAt(z, cx, cy, a = pageFrac(cx, cy)) {
+  if (!S.spread) return;
+  S.zoom = clamp(z, 1, ZOOM_MAX); layout(false);
+  const r = page.getBoundingClientRect();
+  stage.scrollLeft += r.left + a.fx * r.width - cx; stage.scrollTop += r.top + a.fy * r.height - cy;
+}
+let swipe = null, pinch = null;
+const pinchStep = p => { if (!p.m) return; zoomAt(p.z * p.m.d / p.d, p.m.x, p.m.y, p.a); p.m = null; };
+const touchMid = t => ({ x:(t[0].clientX + t[1].clientX) / 2, y:(t[0].clientY + t[1].clientY) / 2, d:Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY) });
+stage.addEventListener('touchstart', e => {
+  const n = e.touches.length, t = e.touches[0];
+  swipe = n === 1 && !S.mag && t.clientX >= 24 && t.clientX <= innerWidth - 24 ? { x:t.clientX, y:t.clientY, t:performance.now(), sl:stage.scrollLeft } : null;
+  if (n >= 2) { if (press) { clearTimeout(press.t); press = null; } hideLoupe(); }   // a pinch is never a tap or hold, wherever the fingers land
+  // Not cancelable: the browser already started scrolling with the first finger, so leave the gesture to it.
+  if (n !== 2 || !S.spread || S.tilt || !e.cancelable) { pinch = null; return; }
+  const m = touchMid(e.touches);
+  pinch = { d:Math.max(m.d, 1), z:S.zoom, a:pageFrac(m.x, m.y) }; e.preventDefault();
+}, { passive:false });
+stage.addEventListener('touchmove', e => {
+  if (!pinch || e.touches.length !== 2) return;
+  if (!e.cancelable) { pinch = null; return; }   // native scrolling took over; writing scroll positions too would fight it
+  e.preventDefault();
+  const first = !pinch.m; pinch.m = touchMid(e.touches);
+  if (first) { const p = pinch; requestAnimationFrame(() => pinchStep(p)); }   // one layout per frame
+}, { passive:false });
+stage.addEventListener('touchend', e => {
+  if (e.touches.length < 2 && pinch) { pinchStep(pinch); pinch = null; }
+  if (!swipe) return; const t = e.changedTouches[0], dx = t.clientX - swipe.x, dy = t.clientY - swipe.y, dt = performance.now() - swipe.t, sl = swipe.sl; swipe = null;
+  // A zoomed photo scrolls first; a swipe that starts with the photo already at that edge flips the page.
+  const max = stage.scrollWidth - stage.clientWidth, atEdge = max <= 2 || (dx < 0 ? sl >= max - 2 : sl <= 2);
+  if (dt < 600 && Math.abs(dx) > 90 && Math.abs(dy) < 60 && atEdge) flip(dx < 0 ? 1 : -1);
+}, { passive:true });
+stage.addEventListener('touchcancel', () => { pinch = swipe = null; }, { passive:true });
+stage.addEventListener('wheel', e => {
+  if (!e.ctrlKey || !S.spread || S.tilt) return;
+  const dy = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? stage.clientHeight : 1);   // lines or pages to pixels
+  e.preventDefault(); zoomAt(S.zoom * Math.exp(-dy / 200), e.clientX, e.clientY);
+}, { passive:false });
+stage.addEventListener('gesturestart', e => e.preventDefault());   // iOS Safari: keep its page zoom off the photo
 const wordSpan = w => [w.idx[0], w.idx[w.idx.length - 1] + 1];
 function onTap(cx, cy, moved) {
   if (S.reading) stopReading();
@@ -3645,10 +3605,6 @@ function partsHTML(inf) {
   }).join('');
   return rows ? `<div class="sec"><h4>${single ? 'Parts' : 'Characters'}</h4><div class="parts">${rows}</div></div>` : '';
 }
-function exHTML(list, term) {
-  if (!Array.isArray(list) || !list.length) return '';
-  return `<div class="sec"><h4>Examples (tap to hear)</h4><ul class="ex">${list.slice(0, 4).map(e => `<li data-say="${esc(e.zh)}"><span class="exz" lang="zh">${term ? markTerm(e.zh, term) : esc(e.zh)}</span>${S.settings.sentPinyin && e.pinyin ? `<span class="exp">${esc(e.pinyin)}</span>` : ''}<span class="exe">${esc(e.en)}</span></li>`).join('')}</ul></div>`;
-}
 function alsoHTML(inf) {
   if (!S.model || !hasCJK(inf.text)) return '';
   const list = [];
@@ -3762,7 +3718,8 @@ function renderInfo() {
 }
 function renderInfoInner() {
   const inf = S.info;
-  if (!S.spread && !inf) { info.hidden = true; return; }
+  if (phone()) { if (info.hidden !== !inf) applyPanels(); if (!inf) return; }
+  else if (!S.spread && !inf) { info.hidden = true; return; }
   if (inf && !S.settings.infoOpen) { S.settings.infoOpen = true; applyPanels(); }
   info.hidden = !S.settings.infoOpen;
   _renderInfo(inf);
@@ -4473,7 +4430,6 @@ function cardSent(w, hint, own) {
   }
   return out;
 }
-function blanked(sent, t) { return sent && sent.includes(t) ? esc(sent).split(esc(t)).join('<span class="blank">' + '＿'.repeat(Array.from(t).length) + '</span>') : ''; }
 // Review: four grades, each with the next date. Practice does not change the schedule,
 // so it has two choices: Again (the card comes back later in this session) and Got it.
 function gradeButtons(w, suggest) {
@@ -4932,7 +4888,7 @@ function updateSeal() {
   if (n === 3 && !todayStats().sealed) { todayStats().sealed = true; saveStats(); if (!S.info) renderInfo(); S.stampDue = true; setTimeout(stampIfFree, 0); }   // after this turn, so a Finish card shows first
 }
 // The big stamp shows once, when the mission completes, as soon as nothing else is open.
-const stampIfFree = () => { if (S.stampDue && !anySheet() && $('#finishCard').hidden && $('#modal').hidden) { S.stampDue = false; openMission(true); } };
+const stampIfFree = () => { if (S.stampDue && !phone() && !anySheet() && $('#finishCard').hidden && $('#modal').hidden) { S.stampDue = false; openMission(true); } };
 
 /* ================= Modal: a small card over the dimmed page ================= */
 // Closes with ×, a tap outside the card, or Esc (closeTop). One at a time: opening another replaces it.
@@ -5966,7 +5922,7 @@ function openSettings() {
   $('#fKey').value = st.apiKey;
   $('#fKey').type = 'password';
   document.querySelectorAll('[data-show]').forEach(b => { b.textContent = 'Show'; });
-  radio('fScript', st.script); radio('fSwapMode', st.swapMode || 'ask'); $('#fSwapAlways').checked = !!st.swapAlways; $('#fSwapAll').checked = !!st.swapRedrawAll; $('#fRedrawSame').checked = !!st.redrawSame; radio('fToneCol', st.toneCol || 'pleco'); radio('fFacing', st.facing); radio('fInfoPos', st.infoPos);
+  radio('fScript', st.script); radio('fSwapMode', st.swapMode || 'ask'); $('#fSwapAlways').checked = !!st.swapAlways; radio('fToneCol', st.toneCol || 'pleco'); radio('fFacing', st.facing); radio('fInfoPos', st.infoPos); radio('fLayout', st.layout || 'auto');
   $('#fSentPy').checked = !!st.sentPinyin; $('#fGlam').checked = st.glam !== false; $('#fWriteLookup').checked = !!st.writeLookup; $('#fTones').checked = st.spokenTones !== false; $('#fDevVision').checked = !!st.devVision; $('#fUnsure').checked = st.markUnsure !== false; $('#fDebug').checked = DEBUG; $('#fColor').checked = !!st.colorWords; $('#fAuto').checked = !!st.autoplay;
   $('#fStraight').checked = !!st.straighten; $('#fShadow').checked = !!st.shadow; $('#fDayStart').value = String(st.dayStart ?? 20); $('#fStrokeCheck').value = st.strokeCheck || 'normal'; $('#fIconActs').checked = !!st.iconActs;
   BAR_ITEMS.forEach(k => { $('#fBar_' + k).checked = !(st.barHide || []).includes(k); });
@@ -5993,14 +5949,14 @@ document.querySelectorAll('input[name=fToneCol]').forEach(r => r.addEventListene
 function applySettingsForm() {
   const st = S.settings;
   st.apiKey = $('#fKey').value.trim();
-  const scriptBefore = st.script, modeBefore = st.swapMode || 'ask', alwaysBefore = !!st.swapAlways, allBefore = !!st.swapRedrawAll, sameBefore = !!st.redrawSame;
+  const scriptBefore = st.script, modeBefore = st.swapMode || 'ask', alwaysBefore = !!st.swapAlways;
   st.script = radioVal('fScript', 'simplified');
   st.swapMode = radioVal('fSwapMode', 'ask');
-  st.swapAlways = $('#fSwapAlways').checked; st.swapRedrawAll = $('#fSwapAll').checked; st.redrawSame = $('#fRedrawSame').checked;
+  st.swapAlways = $('#fSwapAlways').checked;
   if (st.swapMode !== modeBefore) st.swapBook = Object.fromEntries(Object.entries(st.swapBook || {}).filter(([k]) => k.startsWith('own:')));   // a new default applies to every foreign book again
   // "Always show" alone changes only whether the switch shows, unless this book has a saved choice to apply
-  const swapChanged = st.script !== scriptBefore || st.swapMode !== modeBefore || (st.swapAlways !== alwaysBefore && !!swapChoice()) || (st.swapRedrawAll !== allBefore && !!S.swap) || st.redrawSame !== sameBefore;
-  st.toneCol = radioVal('fToneCol', 'pleco'); applyToneCol(); st.facing = radioVal('fFacing', 'environment'); st.infoPos = radioVal('fInfoPos', 'top');
+  const swapChanged = st.script !== scriptBefore || st.swapMode !== modeBefore || (st.swapAlways !== alwaysBefore && !!swapChoice());
+  st.toneCol = radioVal('fToneCol', 'pleco'); applyToneCol(); st.facing = radioVal('fFacing', 'environment'); st.infoPos = radioVal('fInfoPos', 'top'); st.layout = radioVal('fLayout', 'auto');
   const tonesBefore = st.spokenTones !== false; st.sentPinyin = $('#fSentPy').checked; st.glam = $('#fGlam').checked; st.writeLookup = $('#fWriteLookup').checked; st.spokenTones = $('#fTones').checked; st.devVision = $('#fDevVision').checked; st.markUnsure = $('#fUnsure').checked; try { if ($('#fDebug').checked !== DEBUG && localStorage.getItem('rd.debug') !== ($('#fDebug').checked ? '1' : '0')) { localStorage.setItem('rd.debug', $('#fDebug').checked ? '1' : '0'); toast('Debug mode changes after you reload the app.'); } } catch (e) {} st.colorWords = $('#fColor').checked; st.autoplay = $('#fAuto').checked;
   st.straighten = $('#fStraight').checked; st.shadow = $('#fShadow').checked; st.dayStart = +$('#fDayStart').value; st.strokeCheck = $('#fStrokeCheck').value; st.iconActs = $('#fIconActs').checked; st.barHide = BAR_ITEMS.filter(k => !$('#fBar_' + k).checked);
   st.rate = clamp(parseFloat($('#fRate').value) || 0.85, 0.5, 1.2);
@@ -6090,7 +6046,7 @@ async function restoreAll(file) {
     const have = new Set((S.stats.speed || []).map(e => e.id)), speed = [...(head.stats?.speed || []).filter(e => e && !have.has(e.id)), ...(S.stats.speed || [])].sort((a, b) => a.d < b.d ? -1 : a.d > b.d ? 1 : 0);
     S.stats = { ...(head.stats || {}), ...S.stats, days, travel:[...new Set([...(head.stats?.travel || []), ...(S.stats.travel || [])])].sort(), ...(speed.length ? { speed } : {}), ...(nb.length ? { nb } : {}), ...(Object.keys(chars).length ? { chars } : {}) };
     if (collectOld) { busy(false); S.stats.collect = await askCollect(collectNow, collectOld); }
-    if (!S.settings.apiKey && head.settings) { S.settings = { ...DEFAULTS, ...head.settings, apiKey:S.settings.apiKey }; migrateBar(S.settings); } // a fresh install takes the old settings
+    if (!S.settings.apiKey && head.settings) { S.settings = { ...DEFAULTS, ...head.settings, apiKey:S.settings.apiKey }; } // a fresh install takes the old settings
     for (const b of head.books || []) if (b?.id && !S.books.some(x => x.id === b.id)) S.books.push(b);   // books are merged by id
     saveBooks(); await ensureBooks();
     S.index = sortIndex(S.index); await idbSet('spreads:index', S.index);
@@ -6223,11 +6179,11 @@ function downloadJSON(obj, name) {
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 }
 // Developer: the reply exactly as Vision gave it, with the image it was given (no keys).
-function saveVisionReply(c, rot, mirror, straighten) {
+function saveVisionReply(c, rot, mirror, straighten, onePage) {
   const v = S.lastVision; S.lastVision = null;
   const reply = v.reply ? { ...v.reply } : null; if (reply) delete reply.textAnnotations; // the same text again, word by word
   downloadJSON({ app:'reading-desk', kind:'vision-reply', saved:new Date().toISOString(),
-    sent:{ width:c.width, height:c.height, rotate:rot, mirror:!!mirror, straighten:!!straighten, script:S.settings.script, languageHints:v.hints, jpegBase64:v.sentB64 },
+    sent:{ width:c.width, height:c.height, rotate:rot, mirror:!!mirror, straighten:!!straighten, onePage:!!onePage, script:S.settings.script, languageHints:v.hints, jpegBase64:v.sentB64 },
     reply }, `vision-reply-${dayKey()}-${Date.now().toString(36)}.json`);
   toast('Saved Vision’s reply to your downloads');
 }
@@ -6358,13 +6314,6 @@ $('#tiltDelete').addEventListener('click', async () => { const id = S.spread?.id
 $('#adjBar').addEventListener('input', e => { const r = e.target.closest('input[type=range]'); if (r) setTilt(+r.dataset.side, +r.value); });
 $('#adjBar').addEventListener('click', e => { const b = e.target.closest('[data-step]'); if (b && S.tilt) setTilt(+b.dataset.side, (S.tilt.look.adj[+b.dataset.side] || 0) + (+b.dataset.step)); });
 $('#cleanSeg').addEventListener('click', e => { const b = e.target.closest('[data-clean]'); if (b) setLook({ cleanup:+b.dataset.clean }); });
-$('#perspBtn').addEventListener('click', () => {
-  const L = S.tilt?.look; if (!L) return;
-  if (L.persp) return setLook({ persp:null });
-  const fit = fitPerspective(L);
-  if (!fit) { toast('There aren’t enough full lines of text to fix the perspective.'); return; }
-  setLook({ persp:fit, adj:L.adj.map((a, sd) => fit[sd] ? 0 : a) });   // the fit already turns the page level
-});
 $('#streak').addEventListener('click', () => openStats('progress'));
 // The desk button opens the Desk. The alert button (🎁, 🥠 or 🪙) opens it too; a waiting cookie opens on the way.
 $('#alertBtn').addEventListener('click', () => {
@@ -6404,11 +6353,11 @@ async function replayVision(file) {
   busy('Replaying…'); await nextFrame();
   try {
     const img = await createImageBitmap(b64ToBlob(j.sent.jpegBase64)), c = document.createElement('canvas'); c.width = img.width; c.height = img.height; c.getContext('2d').drawImage(img, 0, 0);
-    const sp = spreadFromVision(c, await canvasBlob(c, 'image/jpeg', 0.9), j.reply.fullTextAnnotation, j.sent.straighten, false);   // as a new photo is saved
+    const sp = spreadFromVision(c, await canvasBlob(c, 'image/jpeg', 0.9), j.reply.fullTextAnnotation, j.sent.straighten, !!j.sent.onePage);   // as a new photo is saved
     await saveNewSpread(sp); busy(false); closeSheet(setSheet); await showSpread(sp); toast(`Replayed: ${sp.chars.length} characters, ${sp.vertical ? 'vertical' : 'horizontal'}.`);
   } catch (e) { busy(false); throw e; }
 }
-if (DEBUG) window.RD = { requestWake, translate, relayout, textScript, parseVision, polyPy, dictPy, defsHTML, rankEntries, openReview, newWord, printedScript, convertWord, swapTargets, setSwapChoice, peek, replayVision, dictReady, openQuery, exFor, showSound, soundFamily, autoVoice, voiceScore, finishPages, openPages, openPageFix, FORTUNES, CHENGYU, RETIRED, PLAIN, pickFortune, fortuneText, showCookie, todayStats, store, LS, S, errors, log, debugReport, replayVision, layoutFromVision, parseVision, visionBlocks, isVertical, gutterInfo, fitPerspective, segmentChars, buildModel,
+if (DEBUG) window.RD = { requestWake, setView, translate, relayout, textScript, parseVision, polyPy, dictPy, defsHTML, rankEntries, openReview, newWord, printedScript, convertWord, swapTargets, setSwapChoice, peek, replayVision, dictReady, openQuery, exFor, showSound, soundFamily, autoVoice, voiceScore, finishPages, openPages, openPageFix, FORTUNES, CHENGYU, RETIRED, PLAIN, pickFortune, fortuneText, showCookie, todayStats, store, LS, S, errors, log, debugReport, replayVision, layoutFromVision, parseVision, visionBlocks, isVertical, gutterInfo, segmentChars, buildModel,
   rebuild, renderInfo, drawHighlights, openSpan, openSentence, showSpread, visionOCR, speak, readAloud,
   sealParts, claimGift, openCookie, openBag, checkAwards, festivalToday, lunarMD, deskHTML, backupAll, streak, longestStreak,
   readingSpeed, speedHTML, weekGridText, pickEmoji, buyPick, give, collect, collectFree, earnable, keysFromCode, openReview, openStats, openSpeed, openParticles, openLookalike, freqHTML, charsHTML,
