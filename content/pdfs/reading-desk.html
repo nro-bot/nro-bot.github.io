@@ -301,6 +301,9 @@ body.tilting .flip,body.tilting .counter,body.tilting .stagebar{display:none !im
 .pcard[aria-current="true"]{border-color:var(--jade);box-shadow:0 0 0 2px var(--jade)}
 .pcard .thumb{border:0;padding:0;background:#111;cursor:pointer;aspect-ratio:4/3;display:block;width:100%;border-radius:13px 13px 0 0;overflow:hidden}
 .pcard .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.pgrid.reorder{grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}.pgrid.reorder .pcard{touch-action:none;cursor:grab;user-select:none}.pgrid.reorder .pcard *{pointer-events:none}
+.pgrid.reorder .ptags,.pgrid.reorder .pmenu{display:none}.pgrid.reorder .meta{font-size:14px;padding:4px 8px 6px}.pcard.drag{opacity:.4}
+.appver{text-align:center;margin:16px 0}
 .pcard .meta{padding:9px 8px 2px 12px;font-weight:700;font-size:17px;display:flex;align-items:center;justify-content:space-between;gap:6px}
 .ptags{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:2px 12px 0}
 .ptag{font-size:12.5px;font-weight:700;padding:2px 9px;border-radius:99px;background:var(--panel-2);color:var(--muted)}
@@ -410,7 +413,6 @@ button.ptag{border:0;font-family:inherit;cursor:pointer}.ptag.pend{outline:2px d
 .lc{position:absolute;height:0;border-bottom:2px dotted #6B7480}
 .vert .mk{height:auto;width:0;border-bottom:0;border-left:3px solid var(--saved)}
 .vert .lc{height:auto;width:0;border-bottom:0;border-left:2px dotted #6B7480}
-.bm{position:absolute;background:var(--saved);clip-path:polygon(0 0,100% 0,100% 100%,50% 78%,0 100%)}
 #sideSeg button{min-height:38px;font-size:14.5px}
 .frow{display:flex;gap:8px;align-items:flex-start;padding:9px 12px;border-bottom:1px solid var(--line)}
 .fopen{flex:1;min-width:0;text-align:left;border:0;background:transparent;padding:0;cursor:pointer;color:inherit}
@@ -1161,7 +1163,7 @@ body.phone .sgroup:has(#fBar_streak),body.phone #devBox{display:none}
       <input type="file" id="replayPick" accept=".json,application/json" hidden>
       </div>
     </details>
-
+    <p class="note appver" id="appVer"></p>
   </div></div>
 </section>
 
@@ -1171,7 +1173,7 @@ body.phone .sgroup:has(#fBar_streak),body.phone #devBox{display:none}
 </section>
 <section class="sheet" id="pagesSheet" aria-label="Your books">
   <div class="sheet-bar"><button class="brand" id="pagesClose" type="button" aria-label="Return to reading" title="Return to reading"><span class="seal tall" aria-hidden="true"><i>书</i><i>桌</i></span></button><h2 id="pagesTitle">Your books</h2></div>
-  <div class="scroll"><div class="pages-help"><div class="bookbar" id="bookBar"></div><input class="pagefind" id="pageFind" type="search" lang="zh" placeholder="Find text in all your books" aria-label="Find text in all your books" autocomplete="off"><p class="note" id="storageLine"></p><button class="btn" id="dropOrig" type="button" hidden></button><button class="btn" id="pagesCur" type="button">Skip to current page</button></div><div class="pgrid" id="pgrid"></div></div>
+  <div class="scroll"><div class="pages-help"><div class="bookbar" id="bookBar"></div><input class="pagefind" id="pageFind" type="search" lang="zh" placeholder="Find text in all your books" aria-label="Find text in all your books" autocomplete="off"><p class="note" id="storageLine"></p><button class="btn" id="dropOrig" type="button" hidden></button><button class="btn" id="pagesCur" type="button">Skip to current page</button> <button class="btn" id="reorderBtn" type="button" aria-pressed="false">Reorder</button></div><div class="pgrid" id="pgrid"></div></div>
   <div class="applybar" id="pagesApply" hidden><span id="pendN"></span><button class="btn" id="pendCancel" type="button">Cancel</button><button class="btn primary" id="pendApply" type="button">Apply changes</button></div>
 </section>
 <section class="sheet" id="revSheet" aria-label="Daily review">
@@ -1237,7 +1239,8 @@ body.phone .sgroup:has(#fBar_streak),body.phone #devBox{display:none}
     - RD.errors keeps the last 20 errors. "Copy debug report" copies them without keys or book text.
     - "Read a saved Vision reply" runs Photo layout on a saved reply, with no API call.
 */
-const APP_VERSION = '2026.11.01h';
+const APP_VERSION = '2026.11.29d';
+document.getElementById('appVer').textContent = 'Version ' + APP_VERSION;
 const DEBUG = (() => { try { return localStorage.getItem('rd.debug') === '1' || /[?&]debug\b/.test(location.search); } catch (e) { return false; } })();
 const log = (area, ...a) => { if (DEBUG) console.log(`%c[${area}]`, 'color:#1F7A5C;font-weight:600', ...a); };
 /* #################  FOUNDATION  ################# */
@@ -1441,9 +1444,7 @@ async function loadDict() {
     const old = await idbGet('dict:' + DICT_URL);
     if (old?.dS instanceof Map) { const rows = [...old.dS.values()].flat().map(e => [e.s, e.t, e.p, e.e]); dictReady(rows, 'device'); dictSave(rows); return; }
   } catch (e) { log('dict', 'cache unreadable', e); }
-  let arr = await fetchArr(DICT_URL);
-  if (!arr) for (const p of ['/dist/index.json', '/index.json', '/cedict.json', '/data.json', '/dist/cedict.json']) { arr = await fetchArr(DICT_URL + p); if (arr) break; }
-  if (!arr) { try { const mod = await import(DICT_URL + '/+esm'); const d = mod.default ?? mod; arr = Array.isArray(d) ? d : null; } catch (e) { arr = null; } }
+  let arr = await fetchArr(DICT_URL + '/cedict.json');
   if (!arr) { S.dictState = 'failed'; log('dict', 'download failed'); return; }   // no toast at start; the word panel says so
   const rows = [];
   for (const e of arr) {
@@ -1845,7 +1846,7 @@ function speak(text, mul = 1) {
 }
 
 /* ================= Read aloud ================= */
-// Starts at the selected sentence, else the bookmark, else the top. Each sentence is highlighted
+// Starts at the selected sentence, else the first unread sentence, else the top. Each sentence is highlighted
 // and counts as read. A tap on the page, flipping, or the Stop button ends it.
 // Shadowing (S.settings.shadow): after each sentence it waits about as long as the sentence took to say,
 // so you can repeat it. The sentence stays highlighted while it waits; nothing counts down.
@@ -2352,6 +2353,7 @@ async function saveNewSpread(sp) {
   if (found && (end == null || found[0] - end === 1 || found[0] - end === 2)) { entry.page = found[0]; if (found[1] > found[0]) entry.last = found[1]; }   // a two-page photo keeps both numbers
   else if (end != null && !sp.demo) { entry.page = end + 1; if (prev.last > prev.page) entry.last = end + 2; }
   // No automatic deleting: photos stay until you delete them in Your books.
+  sp.thumb = await makeThumb(sp.blob);
   if (!(await idbSet('sp:' + sp.id, sp))) throw new Error(storageFail(idbSet.err) === 'full' ? 'STORAGE_FULL' : 'STORAGE_OFF');   // only a quota error means full
   await idbSet('spreads:index', idx);
   S.index = idx;
@@ -2907,7 +2909,7 @@ function boxBlur(M, w, h) { const o = new Float32Array(M.length); for (let y = 0
 const gauss = () => { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
 
 /* ================= Page overlays ================= */
-// drawHighlights draws the selection, saved-word marks, unsure-character marks and the bookmark.
+// drawHighlights draws the selection, saved-word marks and unsure-character marks.
 // drawTints colors each word when that setting is on.
 function rectsFor(idx) {
   const out = []; let cur = null;
@@ -2940,10 +2942,6 @@ function drawHighlights() {
   const colors = new Map(S.words.map(x => [x.w, MARK_COLORS[(x.c || 0) % MARK_COLORS.length]]));
   m.words.forEach(w => { const col = colors.get(w.text); if (col) rectsFor(w.idx).forEach(r => { const d = boxEl('mk', r, 0); d.style.borderColor = col; f.appendChild(d); }); });
   m.chars.forEach(c => { if (c.box && unsure(c) && !colors.has(S.model.words[c.w]?.text)) f.appendChild(boxEl('lc', c.box, 0)); });
-  // Bookmark at the next unread sentence (cleared by the first tap)
-  if (S.resume != null) { const s = m.sentences[S.resume], r = s && rectsFor(range(s.a, s.b))[0]; if (r) {
-    if (S.spread?.vertical) { const w = r.x1 - r.x0; f.appendChild(boxEl('bm', { x0:r.x0 + w * 0.3, x1:r.x1 - w * 0.3, y0:r.y0 - w * 0.75, y1:r.y0 - w * 0.12 }, 0)); }
-    else { const h = r.y1 - r.y0; f.appendChild(boxEl('bm', { x0:r.x0 - h * 0.62, x1:r.x0 - h * 0.22, y0:r.y0 - h * 0.1, y1:r.y1 + h * 0.15 }, 0)); } } }
   if (S.sel?.type === 'sent') { const s = m.sentences[S.sel.si]; if (s) rectsFor(range(s.a, s.b)).forEach(r => f.appendChild(boxEl('hl sent', r, 0.12))); }
   if (S.sel?.type === 'span') rectsFor(range(S.sel.a, S.sel.b)).forEach(r => f.appendChild(boxEl('hl word', r, 0.1)));
   hl.appendChild(f);
@@ -3137,7 +3135,7 @@ async function upgradeSpread(sp) {
     const c = document.createElement('canvas'); c.width = bmp.width; c.height = bmp.height; c.getContext('2d').drawImage(bmp, 0, 0);
     const { chars } = layoutFromVision(c, structuredClone(sp.fta), false, !!sp.onePage, false);
     Object.assign(sp, { v:2, blob:src, chars, w:c.width, h:c.height, auto:autoTilt(sp.fta, c.width, !!sp.onePage, !!sp.vertical), straighten:!!sp.opt?.straighten, crop:!!sp.opt?.crop, adj:[0, 0] });
-    for (const k of ['orig', 'raw', 'opt', 'split']) delete sp[k];
+    for (const k of ['orig', 'raw', 'opt', 'split', 'thumb', 'look']) delete sp[k];
     if (sp.onePage) sp.split = sp.w;
     sp.lv = LAYOUT_V;
     await idbSet('sp:' + sp.id, sp);
@@ -3259,7 +3257,12 @@ function lookURL(sp) {
   if (!(tiltOf(sp).some(Boolean) || sp.crop || cleanupLevel(sp))) return null;
   const key = JSON.stringify([sp.id, tiltOf(sp), sp.crop || false, cleanupLevel(sp), sp.fill || '']);
   if (!litCache.has(key)) {
-    litCache.set(key, createImageBitmap(sp.blob).then(bmp => canvasBlob(renderLook(bmp, sp), 'image/jpeg', 0.92)).then(b => URL.createObjectURL(b), () => null));
+    // saved with the page (sp.look), so opening the app doesn't wait for it; made again when the adjustments change
+    const make = sp.look?.key === key ? Promise.resolve(sp.look.blob) : createImageBitmap(sp.blob).then(bmp => canvasBlob(renderLook(bmp, sp), 'image/jpeg', 0.92)).then(b => {
+      if (b) { const rec = S.spread?.id === sp.id ? S.spread : sp; rec.look = { key, blob:b }; idbSet('sp:' + sp.id, rec); }
+      return b;
+    });
+    litCache.set(key, make.then(b => URL.createObjectURL(b), () => null));
     if (litCache.size > 8) { const [k, u] = litCache.entries().next().value; litCache.delete(k); u.then(x => x && URL.revokeObjectURL(x)); }
   }
   return litCache.get(key);
@@ -3273,8 +3276,8 @@ async function setPageImage() {
   let url = S.imgURL;
   const p = lookURL(sp);
   if (p) {
-    const WAIT = {}; let u = await Promise.race([p, WAIT]);   // ready already (made in the background): no message
-    if (u === WAIT) { busy('Adjusting the photo…'); u = await p; busy(false); }
+    let shown = false; const t = setTimeout(() => { shown = true; busy('Adjusting the photo…'); }, 200);   // no message when it's ready (saved, or made in the background)
+    const u = await p; clearTimeout(t); if (shown) busy(false);
     if (u) url = u; else toast('The photo couldn’t be redrawn.');
   }
   S.baseURL = S.shownURL = url; img.src = url;
@@ -5725,6 +5728,13 @@ function studyHTML() {
 /* ================= Your books ================= */
 // Lists the photos in book-page order. The reader can set a page number, see the original, or delete a photo.
 const pageCache = new Map(); // id -> { url, done }
+// A small copy of each photo for Your books, saved with it (sp.thumb), so the grid opens without decoding full photos.
+// Their URLs are kept while the app is open, so reopening Your books doesn't reload them.
+const thumbURL = new Map();
+const dropThumb = id => { const u = thumbURL.get(id); if (u) URL.revokeObjectURL(u); thumbURL.delete(id); pageCache.delete(id); };
+async function makeThumb(blob) {
+  try { const b = await createImageBitmap(blob, { resizeWidth:320, resizeQuality:'medium' }), c = document.createElement('canvas'); c.width = b.width; c.height = b.height; c.getContext('2d').drawImage(b, 0, 0); return await canvasBlob(c, 'image/jpeg', 0.8); } catch (e) { return null; }
+}
 function bookPages(sp) {
   const byPara = new Map(), ys = [];
   for (const c of (sp?.chars || [])) { const e = byPara.get(c.para) || { t:'', y:[] }; e.t += c.ch; if (c.box) e.y.push((c.box.y0 + c.box.y1) / 2); byPara.set(c.para, e); if (c.box && isCJK(c.ch)) ys.push((c.box.y0 + c.box.y1) / 2); }
@@ -5753,13 +5763,14 @@ async function openPages() {
   closeSheet(statSheet); openSheet(pagesSheet); showStorage();
   for (const e of S.index) if (!pageCache.has(e.id)) {
     const sp = await idbGet('sp:' + e.id);
-    pageCache.set(e.id, { url:sp?.blob ? URL.createObjectURL(sp.blob) : '', done:!!sp?.done, orig:!!sp?.orig, text:(sp?.chars || []).map(c => c.ch).join('') });
+    if (sp?.blob && !sp.thumb && (sp.thumb = await makeThumb(sp.blob))) { await idbSet('sp:' + e.id, sp); if (S.spread?.id === e.id) S.spread.thumb = sp.thumb; }   // photos from before thumbnails
+    if (!thumbURL.has(e.id) && (sp?.thumb || sp?.blob)) thumbURL.set(e.id, URL.createObjectURL(sp.thumb || sp.blob));
+    pageCache.set(e.id, { url:thumbURL.get(e.id) || '', done:!!sp?.done, orig:!!sp?.orig, text:(sp?.chars || []).map(c => c.ch).join('') });
   }
   renderPages();
 }
 function closePages() {
-  closeSheet(pagesSheet); S.pend = {}; $('#pageFind').value = '';   // changes not applied are dropped
-  for (const v of pageCache.values()) if (v.url) URL.revokeObjectURL(v.url);
+  closeSheet(pagesSheet); S.pend = {}; S.reorder = false; $('#pageFind').value = '';   // changes not applied are dropped
   pageCache.clear();
 }
 // The shelf: every book with its first photo as cover and how far you are; tap one to open it where you left off.
@@ -5786,13 +5797,15 @@ function renderPages() {
   $('#bookBar').innerHTML = S.books.length ? shelfHTML() : '';
   $('#pagesApply').hidden = !k; $('#pendN').textContent = `${k} change${k === 1 ? '' : 's'}`;
   $('#pagesTitle').textContent = 'Your books';   // the count and storage are in the line under the title
-  $('#pagesCur').hidden = !S.spread || n < 2 || !!q;
+  $('#pagesCur').hidden = !S.spread || n < 2 || !!q || !!S.reorder;
+  $('#reorderBtn').hidden = n < 2 || !!q || list.some(e => e.demo); $('#reorderBtn').textContent = S.reorder ? 'Done' : 'Reorder'; $('#reorderBtn').setAttribute('aria-pressed', String(!!S.reorder));
+  $('#pgrid').classList.toggle('reorder', !!S.reorder && !q);
   if (q) { renderFound(q); return; }
   if (!n) { $('#pgrid').innerHTML = `<p class="note">No pages in this book yet. Tap <b>Add pages</b> on the reading screen to photograph some.</p>`; return; }
   $('#pgrid').innerHTML = list.map((e, i) => {
     const c = pageCache.get(e.id) || {}, date = new Date(e.at || Date.now()).toLocaleDateString(undefined, { month:'short', day:'numeric' });
     const open = S.spread?.id === e.id;
-    return `<div class="pcard" aria-current="${open}">
+    return `<div class="pcard" data-id="${e.id}" aria-current="${open}">
       <button class="thumb" type="button" data-open="${e.id}" aria-label="Open photo ${i + 1}">${c.url ? `<img src="${c.url}" alt="" loading="lazy">` : ''}</button>
       <div class="meta"><button type="button" class="pname" data-pgfix="${e.id}" title="Change page number">${pageName(e, i)}</button>
         <details class="pmenu"><summary aria-label="More for this photo">⋯</summary><div class="pmenu-list">
@@ -5823,7 +5836,7 @@ async function deletePage(id, asked) {
   const i = S.index.findIndex(x => x.id === id); if (i < 0) return;
   const bl = inBook(), bi = bl.findIndex(x => x.id === id), next = bl[bi + 1] || bl[bi - 1];
   await idbDel('sp:' + id); S.index.splice(i, 1); await idbSet('spreads:index', S.index);
-  const c = pageCache.get(id); if (c?.url) URL.revokeObjectURL(c.url); pageCache.delete(id);
+  dropThumb(id);
   if (S.spread?.id === id) {
     const sp = next ? await idbGet('sp:' + next.id) : null;
     if (sp) await showSpread(sp);
@@ -5866,7 +5879,7 @@ $('#bookBar').addEventListener('click', async e => {
     const b = S.books.find(x => x.id === S.book); if (!b) return;
     const ids = inBook().map(x => x.id);
     if (!confirm(`Delete “${b.title}”${ids.length ? ` and its ${ids.length} photo${ids.length === 1 ? '' : 's'}` : ''}? Saved words stay.`)) return;
-    for (const id of ids) { await idbDel('sp:' + id); const c = pageCache.get(id); if (c?.url) URL.revokeObjectURL(c.url); pageCache.delete(id); }
+    for (const id of ids) { await idbDel('sp:' + id); dropThumb(id); }
     S.index = S.index.filter(x => x.book !== b.id); await idbSet('spreads:index', S.index);
     S.books = S.books.filter(x => x !== b); saveBooks(); if (S.addTo === b.id) S.addTo = null;
     const has = x => S.index.some(e => e.book === x.id), other = realBooks().find(has) || S.books.find(has) || S.books[0];
@@ -5890,6 +5903,28 @@ async function askMove(id) {
     renderPages(); updateFlip(); toast(`Moved to “${bookTitle(to)}”`);
   });
 }
+// Reorder: small cards; drag one to a new place. The book's order is the photos' dates, so the dates are swapped to match.
+$('#reorderBtn').addEventListener('click', () => { S.reorder = !S.reorder; renderPages(); });
+let drag = null;
+$('#pgrid').addEventListener('pointerdown', e => {
+  const c = S.reorder && e.target.closest('.pcard'); if (!c) return;
+  e.preventDefault(); $('#pgrid').setPointerCapture(e.pointerId); c.classList.add('drag'); drag = { c, y:e.clientY };
+  const sc = $('#pagesSheet .scroll'), edge = () => { if (!drag) return; const r = sc.getBoundingClientRect(); sc.scrollBy(0, drag.y < r.top + 70 ? -12 : drag.y > r.bottom - 70 ? 12 : 0); requestAnimationFrame(edge); };
+  requestAnimationFrame(edge);   // near the top or bottom edge, the list scrolls
+});
+$('#pgrid').addEventListener('pointermove', e => {
+  if (!drag) return; drag.y = e.clientY;
+  const o = document.elementFromPoint(e.clientX, e.clientY)?.closest('#pgrid .pcard');
+  if (o && o !== drag.c) { const r = o.getBoundingClientRect(); o.before(drag.c); if (e.clientX > r.left + r.width / 2) o.after(drag.c); }
+});
+const endDrag = async () => {
+  if (!drag) return; drag.c.classList.remove('drag'); drag = null;
+  const es = [...$('#pgrid').querySelectorAll('.pcard')].map(c => S.index.find(x => x.id === c.dataset.id)), ats = es.map(e => e.at || 0).sort((a, b) => a - b);
+  for (let i = 1; i < ats.length; i++) if (ats[i] <= ats[i - 1]) ats[i] = ats[i - 1] + 1;
+  es.forEach((e, i) => { e.at = ats[i]; });
+  S.index = sortIndex(S.index); await idbSet('spreads:index', S.index); updateFlip(); renderPages();
+};
+$('#pgrid').addEventListener('pointerup', endDrag); $('#pgrid').addEventListener('pointercancel', endDrag);
 $('#pagesCur').addEventListener('click', () => $('#pgrid .pcard[aria-current="true"]')?.scrollIntoView({ behavior:'smooth', block:'center' }));
 // Finished / Not finished from the overview, applied together. Finishing here only marks the pages done:
 // its words become known as with Finish, but no pages count for today. Undo takes the words back.
@@ -6060,7 +6095,7 @@ async function pack(ids) {
   for (const id of ids) {
     const sp = S.spread?.id === id ? S.spread : await idbGet('sp:' + id); if (!sp?.blob) continue;
     busy(`Packing photo ${++n} of ${ids.length}…`);
-    const { blob, orig, ...rest } = sp;
+    const { blob, orig, thumb, look, ...rest } = sp;   // thumbnails and adjusted photos are made again after a restore
     parts.push(JSON.stringify({ spread:rest, blob:await blobToB64(blob), orig:orig ? await blobToB64(orig) : '' }) + '\n');
   }
   return { parts, n };
