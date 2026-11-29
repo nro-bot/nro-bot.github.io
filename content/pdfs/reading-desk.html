@@ -197,6 +197,8 @@ body.icon-acts .ia .btn{padding:0;justify-content:center;gap:2px}
 .parts{display:grid;gap:5px}
 .part{display:grid;grid-template-columns:auto 62px 1fr;gap:4px 10px;align-items:baseline;font-size:15.5px}
 .part .pl{grid-column:2 / -1;font-size:14.5px;color:var(--muted);line-height:2.3}
+.plx .pl{display:block;line-height:2.1}
+.part .g{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .part.single{display:block}.part.single .pl{display:block;font-size:15.5px}
 .side-head{flex-wrap:wrap}
 .side-head>span{display:flex;gap:6px}
@@ -222,12 +224,14 @@ body.icon-acts .ia .btn{padding:0;justify-content:center;gap:2px}
 button.tag{font-family:inherit;color:inherit;cursor:pointer}
 .exlist{max-height:60vh;overflow:auto;text-align:left;margin:8px 0}
 .cpr.snd{cursor:pointer}.cpr.snd .role{color:var(--jade);font-weight:700}
+.role.kind{cursor:pointer;display:block;width:max-content;background:none;border:0;padding:0;font-size:14px;font-weight:700;color:var(--ink);line-height:1.6;}
 .sflist{list-style:none;margin:8px 0;padding:0;max-height:60vh;overflow:auto;text-align:left;display:grid;gap:2px}
 .sf{display:grid;grid-template-columns:2.2em 4.5em 1fr;align-items:baseline;gap:8px;padding:4px 6px;border-radius:8px;cursor:pointer}
 .sf:hover{background:var(--panel-2)}.sf .c{font-size:26px}.sf .p{color:var(--muted)}.sf .g{font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sf.same .p{font-weight:800;color:var(--ink)}.sf.rhyme .p{text-decoration:underline}.sf.met .c::after{content:'●';font-size:9px;vertical-align:top;color:var(--jade);margin-left:1px}
 .links{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
 .links a{font-size:14.5px;font-weight:600;color:var(--jade);padding:4px 11px;border:1px solid var(--line);border-radius:99px;text-decoration:none}
+.plx a{font-weight:600;color:var(--jade)}
 .sent{font-family:"Noto Serif SC","Songti SC",serif;font-size:27px;line-height:2.05;font-weight:500}
 .sent.nopy{line-height:1.6}
 .sent.nopy rt{display:none}
@@ -272,8 +276,18 @@ body.tilting .flip,body.tilting .counter,body.tilting .stagebar{display:none !im
 .viewseg{border:0}.viewseg button{min-height:44px;padding:0 6px;display:inline-flex;align-items:center}.viewseg .i{width:20px;height:20px}
 .counter{position:absolute;left:12px;bottom:12px;z-index:4;background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:0 14px;min-height:44px;font-size:14.5px;font-weight:700;color:var(--ink);box-shadow:var(--shadow);cursor:pointer}
 .pages-help{max-width:1100px;margin:16px auto 0;padding:0 20px}
-/* Books: the picker in Your pages and in Add pages, the title form and the Move to list. */
-.bookbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}.bookbar:empty{display:none}
+/* Books: the picker in Your books and in Add pages, the title form and the Move to list. */
+.bookbar{margin:0 0 10px}.bookbar:empty{display:none}
+.shelf{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 10px;scroll-snap-type:x proximity}
+.bk{flex:0 0 132px;scroll-snap-align:start;display:grid;gap:3px;text-align:left;border:0;background:none;padding:0;cursor:pointer;color:var(--ink);font:inherit}
+.bk .cov{aspect-ratio:3/4;border-radius:10px;overflow:hidden;background:var(--panel-2);border:1px solid var(--line);display:grid;place-items:center;font-size:40px;color:var(--muted)}
+.bk .cov img{width:100%;height:100%;object-fit:cover}
+.bk[aria-current="true"] .cov{border-color:var(--jade);box-shadow:0 0 0 3px var(--jade)}
+.bk b{font-size:15px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bk small{font-size:13px;color:var(--muted)}
+.bookacts{display:flex;align-items:center;gap:8px;margin:6px 0 0}.bookacts h3{margin:0 auto 0 0;font-size:20px}
+.pagefind{width:100%;min-height:46px;margin:6px 0 10px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;font-size:17px}
+.pcard .snip{margin:4px 12px 12px;font-size:16px;line-height:1.5}.pcard .snip mark{background:var(--jade-soft);color:inherit;border-radius:3px}
+.counter .cbk{display:inline-block;max-width:22vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}
 .booksel{min-height:44px;max-width:min(320px,70vw);padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;font-weight:700;font-size:17px}
 #capSheet .sheet-bar h2{white-space:nowrap;margin-right:0}#capSheet .sheet-bar .spacer{flex:1}#capSheet .sheet-bar .booksel{min-width:0;flex:0 1 auto}
 .bookform{display:flex;gap:8px;margin-top:12px}.bookform input{flex:1;min-width:0;min-height:44px;font-size:18px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink)}
@@ -469,6 +483,8 @@ body.info-left .idle{justify-content:flex-start;padding-top:18px}
 .wrow .g{color:var(--muted);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wrow .n{font-size:13px;color:var(--muted);white-space:nowrap}
 .wempty{padding:18px;color:var(--muted);margin:0}
+.whead{margin:0;padding:10px 12px 4px;font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.wlook{display:block;width:100%;text-align:left;padding:12px;border:0;border-bottom:1px solid var(--line);background:var(--jade-soft);color:var(--ink);font:inherit;font-size:15px;cursor:pointer}
 
 /* Sheets */
 .sheet{position:fixed;inset:0;z-index:40;background:var(--surround);display:none;flex-direction:column;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -824,6 +840,7 @@ body.info-left .tasks .seal{width:40px;height:40px;font-size:24px}
 /* Settings: grouped cards of rows, label on the left, control on the right. */
 .form.settings{max-width:600px;gap:22px}
 .sgroup{display:grid;gap:6px;margin:0}
+.srcs{margin:0;padding:12px 14px 12px 30px;display:grid;gap:8px;font-size:14.5px;line-height:1.45;color:var(--muted)}.srcs a{color:var(--jade);font-weight:600}
 #setSheet .sgroup h3,#setSheet .sgroup > summary b{margin:0;padding:0 4px;border:0;font-size:15px;font-weight:700;letter-spacing:0;text-transform:none;color:var(--muted)}
 .scard{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .srow{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;padding:8px 14px;margin:0;font-weight:600;cursor:default}
@@ -994,10 +1011,10 @@ body.phone .sgroup:has(#fBar_streak),body.phone #devBox{display:none}
   </div>
   <aside id="side" aria-label="Saved words">
     <div class="side-top">
-      <input id="lookupInput" type="text" lang="zh" placeholder="Look up a word" aria-label="Look up a word. Type it or handwrite it with your keyboard." autocomplete="off">
-      <button class="btn" id="lookupBtn" type="button">Look up</button>
+      <input id="lookupInput" type="search" lang="zh" placeholder="Find or look up" aria-label="Find a saved word, or look one up. Type characters, pinyin or English, or handwrite with your keyboard." autocomplete="off">
+      <button class="btn ghost" id="sideHide" type="button" aria-label="Hide the word list">Hide</button>
     </div>
-    <div class="side-head"><div class="seg" id="sideSeg" role="group" aria-label="Which list"><button type="button" data-tab="words" aria-pressed="true">Words</button><button type="button" data-tab="favs" aria-pressed="false"><span lang="zh">摘抄</span></button></div><span><button class="btn" id="practiceBtn" type="button">Practice</button> <button class="btn" id="tutorBtn" type="button" title="Share the words you saved this week, for a tutor or friend">Share week</button> <button class="btn ghost" id="sideHide" type="button">Hide</button></span></div>
+    <div class="side-head"><div class="seg" id="sideSeg" role="group" aria-label="Which list"><button type="button" data-tab="words" aria-pressed="true">Words</button><button type="button" data-tab="favs" aria-pressed="false"><span lang="zh">摘抄</span></button></div><span><button class="btn" id="practiceBtn" type="button">Practice</button></span></div>
     <div id="sideList"></div>
   </aside>
 </div>
@@ -1112,6 +1129,21 @@ body.phone .sgroup:has(#fBar_streak),body.phone #devBox{display:none}
       <input type="file" id="restorePick" accept=".jsonl,.json,.txt,application/json,application/x-ndjson,text/plain" hidden>
     </div></section>
 
+    <details class="sgroup" id="srcBox">
+      <summary class="srow"><b>Sources and licences</b></summary>
+      <div class="scard"><ul class="srcs">
+        <li>Meanings, pinyin and how the page text splits into words: <a href="https://www.mdbg.net/chinese/dictionary?page=cedict" target="_blank" rel="noopener">CC-CEDICT</a>, via cedict-json. Also the traditional and simplified forms used by 繁 | 简. <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>.</li>
+        <li>Meanings of words CC-CEDICT doesn’t have (newer words, many 成语): definitions from <a href="https://en.wiktionary.org/" target="_blank" rel="noopener">Wiktionary</a>. <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>.</li>
+        <li>Parts in the word card and on review cards (what a character is made of, its meaning and sound parts, its origin), and the sound families: <a href="https://github.com/skishore/makemeahanzi" target="_blank" rel="noopener">Make Me a Hanzi</a> by Shaunak Kishore, from Unihan and CJKlib. <a href="https://www.gnu.org/licenses/lgpl-3.0.html" target="_blank" rel="noopener">LGPL 3.0</a>.</li>
+        <li>Writing: the 写 button, writing to look a word up, and Write review cards: <a href="https://hanziwriter.org/" target="_blank" rel="noopener">Hanzi Writer</a> by David Chanin (MIT), with stroke data from Make Me a Hanzi and Arphic Technology’s fonts. <a href="https://github.com/chanind/hanzi-writer-data/blob/master/ARPHICPL.TXT" target="_blank" rel="noopener">Arphic Public License</a>.</li>
+        <li>Pinyin for characters before the dictionary has loaded, and for shared quotes: <a href="https://github.com/zh-lx/pinyin-pro" target="_blank" rel="noopener">pinyin-pro</a>. MIT.</li>
+        <li>Example sentences on review cards and in the word card’s examples, and which words count as common when splitting text: <a href="https://github.com/no7z/hsk-sentences-audio" target="_blank" rel="noopener">hsk-sentences-audio</a>. MIT.</li>
+        <li>Common words and characters in Progress (the Top 1,000–3,500 bars and words to learn next), and the look-alike game: SUBTLEX-CH, Cai &amp; Brysbaert (2010), <i>PLoS ONE</i> 5(6): e10729.</li>
+        <li>Reading the text in your photos: Google Cloud Vision. Sentence translations and meanings of words no dictionary has: Google Cloud Translation. Both with your own key. Translated by Google.</li>
+        <li>Sharing your keys as a QR code and scanning it: <a href="https://github.com/kazuhikoarase/qrcode-generator" target="_blank" rel="noopener">qrcode-generator</a> (MIT) and <a href="https://github.com/cozmo/jsQR" target="_blank" rel="noopener">jsQR</a> (Apache 2.0).</li>
+        <li>Fonts for the app and for redrawn characters: Noto Serif SC and TC, Source Sans 3. SIL Open Font License.</li>
+      </ul></div>
+    </details>
     <details class="sgroup" id="devBox">
       <summary class="srow"><b>Developer</b></summary>
       <div class="scard">
@@ -1137,9 +1169,9 @@ body.phone .sgroup:has(#fBar_streak),body.phone #devBox{display:none}
   <div class="sheet-bar ftabbar"><button class="brand" id="statHome" type="button" aria-label="Return to reading" title="Return to reading"><span class="seal tall" id="statSeal" aria-hidden="true"><i>书</i><i>桌</i></span></button><div class="ftabs" role="tablist" aria-label="Your reading"><button type="button" role="tab" data-stab="progress">Progress</button><button type="button" role="tab" data-stab="study">Study</button><button type="button" role="tab" data-stab="desk">Desk</button><button type="button" role="tab" data-stab="settings">Settings</button></div></div>
   <div class="scroll"><div class="stats" id="stats"></div></div>
 </section>
-<section class="sheet" id="pagesSheet" aria-label="Your pages">
-  <div class="sheet-bar"><button class="brand" id="pagesClose" type="button" aria-label="Return to reading" title="Return to reading"><span class="seal tall" aria-hidden="true"><i>书</i><i>桌</i></span></button><h2 id="pagesTitle">Your pages</h2></div>
-  <div class="scroll"><div class="pages-help"><div class="bookbar" id="bookBar"></div><p class="note" id="storageLine"></p><button class="btn" id="dropOrig" type="button" hidden></button><button class="btn" id="pagesCur" type="button">Skip to current page</button></div><div class="pgrid" id="pgrid"></div></div>
+<section class="sheet" id="pagesSheet" aria-label="Your books">
+  <div class="sheet-bar"><button class="brand" id="pagesClose" type="button" aria-label="Return to reading" title="Return to reading"><span class="seal tall" aria-hidden="true"><i>书</i><i>桌</i></span></button><h2 id="pagesTitle">Your books</h2></div>
+  <div class="scroll"><div class="pages-help"><div class="bookbar" id="bookBar"></div><input class="pagefind" id="pageFind" type="search" lang="zh" placeholder="Find text in all your books" aria-label="Find text in all your books" autocomplete="off"><p class="note" id="storageLine"></p><button class="btn" id="dropOrig" type="button" hidden></button><button class="btn" id="pagesCur" type="button">Skip to current page</button></div><div class="pgrid" id="pgrid"></div></div>
   <div class="applybar" id="pagesApply" hidden><span id="pendN"></span><button class="btn" id="pendCancel" type="button">Cancel</button><button class="btn primary" id="pendApply" type="button">Apply changes</button></div>
 </section>
 <section class="sheet" id="revSheet" aria-label="Daily review">
@@ -1258,7 +1290,7 @@ function saveWarn() {
   addEventListener('beforeunload', askBeforeLeaving);
   if (!b) { b = document.createElement('div'); b.id = 'saveWarn'; b.setAttribute('role', 'alert'); document.body.prepend(b); }
   b.textContent = [...saveFails.values()].includes('full')
-    ? 'Storage is full, so new progress isn’t being saved. Refreshing or closing will lose it. Delete some old photos in Your pages to make room.'
+    ? 'Storage is full, so new progress isn’t being saved. Refreshing or closing will lose it. Delete some old photos in Your books to make room.'
     : 'This browser isn’t saving your progress (private windows and some ways of opening the file block it). Words and stats will be lost when you refresh or close.';
 }
 // Startup check: a write that can't be read back means nothing will be kept.
@@ -1487,20 +1519,25 @@ function partPy(c) {
 }
 // Each part gets small pinyin on top, then its meaning.
 const compHTML = (c, gloss) => { const py = partPy(c); return `<span class="cp"><ruby class="cpc" lang="zh">${esc(c)}${py ? `<rt>${esc(py)}</rt>` : ''}</ruby>${gloss ? ` ${esc(gloss)}` : ''}</span>`; };
+// The kinds of character (六书): name, pinyin, English, and what a tap on the label says.
+const KINDS = { pictographic:['象形', 'xiàngxíng'], ideographic:['会意', 'huìyì'], pictophonetic:['形声', 'xíngshēng'] };
+const kindName = k => trad() ? { 会意:'會意', 形声:'形聲' }[k] || k : k;
 // One line describing what a character is made of, or '' if nothing useful is known.
 function partsLine(ch) {
   const d = S.parts?.get(ch); if (!d) return '';
   const ety = d.etymology || {};
   const comps = Array.from(String(d.decomposition || '')).filter(x => isCJK(x) || /[\u2E80-\u2FDF\u31C0-\u31EF]/.test(x)).filter(x => x !== ch);
+  // The kind of character, by its Chinese name (六书) with the English beside it.
+  const KIND = KINDS[ety.type];
+  const kind = KIND ? `<span class="role kind" lang="zh" data-kind="${ety.type}">${kindName(KIND[0])}</span> ` : '';
   if (ety.type === 'pictophonetic' && ety.semantic && ety.phonetic) {
-    return `<span class="cpr">${compHTML(ety.semantic, ety.hint || partGloss(ety.semantic))} <span class="role">meaning</span></span> + <span class="cpr snd" data-snd="${esc(ety.phonetic)}" title="Characters with this sound part">${compHTML(ety.phonetic, partGloss(ety.phonetic))} <span class="role">sound ›</span></span>`;
+    return `${kind}<span class="cpr">${compHTML(ety.semantic, ety.hint || partGloss(ety.semantic))} <span class="role">meaning</span></span> + <span class="cpr snd" data-snd="${esc(ety.phonetic)}" title="Characters with this sound part">${compHTML(ety.phonetic, partGloss(ety.phonetic))} <span class="role">sound ›</span></span>`;
   }
   // characters mentioned inside the origin note get small pinyin on top too
-  const hint = ety.hint ? `<span class="hint">${esc(ety.hint).replace(/[\u2E80-\u2FDF\u31C0-\u31EF\u3400-\u9FFF\uF900-\uFAFF]/g, x => { const py = partPy(x); return `<ruby class="cpc" lang="zh">${x}${py ? `<rt>${esc(py)}</rt>` : ''}</ruby>`; })}</span>` : '';
-  const kind = ety.type === 'pictographic' ? 'Picture' : ety.type === 'ideographic' ? 'Idea' : '';
-  const list = comps.map(x => compHTML(x, partGloss(x))).join(' + ');
+  const hint = /\s/.test((ety.hint || '').trim()) ? `<span class="hint">${esc(ety.hint).replace(/[\u2E80-\u2FDF\u31C0-\u31EF\u3400-\u9FFF\uF900-\uFAFF]/g, x => { const py = partPy(x); return `<ruby class="cpc" lang="zh">${x}${py ? `<rt>${esc(py)}</rt>` : ''}</ruby>`; })}</span>` : '';
+  const list = ety.type === 'pictographic' && hint ? '' : comps.map(x => compHTML(x, partGloss(x))).join(' + ');   // a picture's strokes aren't parts (日 isn't 口 + 一)
   if (!hint && !list) return '';
-  return `${kind ? `<span class="role">${kind}</span> ` : ''}${hint}${hint && list ? '<br>' : ''}${list}`;
+  return `${kind}${hint}${hint && list ? '<br>' : ''}${list}`;
 }
 
 /* ================= Text model ================= */
@@ -1699,7 +1736,7 @@ function rebuild() {
 function friendlyError(e) {
   const m = String(e?.message || e);
   if (m === 'STORAGE_OFF') return 'This browser isn’t letting the app save photos. Private windows and some ways of opening the file block it.';
-  if (m === 'STORAGE_FULL') return 'The tablet’s storage for this app is full. Delete some old photos in Your pages (tap “Photo 1 of …” at the bottom left), then try again.';
+  if (m === 'STORAGE_FULL') return 'The tablet’s storage for this app is full. Delete some old photos in Your books (tap the book name at the bottom left), then try again.';
   if (m === 'NOKEY') return 'Add your Google Cloud API key in Settings to translate sentences.';
   if (/API key not valid|API_KEY_INVALID/i.test(m)) return 'Google rejected the API key. Check it in Settings.';
   if (/billing/i.test(m)) return 'Turn on billing for your Google Cloud project, then try again.';
@@ -2264,7 +2301,7 @@ function spreadFromVision(c, blob0, fta, straighten, onePage) {
   // The photo is stored as taken: the characters stay in its coordinates, and Straighten and Crop are applied when it is drawn.
   const { chars, vertical } = layoutFromVision(c, fta, false, onePage, false);
   if (!chars.some(x => isCJK(x.ch))) throw new Error('No Chinese text found. Check focus and lighting, then try again.');
-  return { v:2, lv:LAYOUT_V, blob:blob0, fta:keep, chars, w:c.width, h:c.height, auto:autoTilt(keep, c.width, onePage, vertical), straighten:!!straighten, crop:!!(straighten || onePage || vertical), adj:[0, 0],
+  return { v:2, lv:LAYOUT_V, blob:blob0, fta:keep, chars, w:c.width, h:c.height, auto:autoTilt(keep, c.width, onePage, vertical), straighten:!!straighten, crop:false, adj:[0, 0],
     maxReached:-1, done:false, demo:false, at:Date.now(), ...(vertical ? { vertical:true } : {}), ...(onePage ? { onePage:true, split:c.width } : {}) };
 }
 // Several photos picked at once: no review step; the saved rotation is used and Straighten stays on,
@@ -2302,34 +2339,29 @@ async function commitCapture() {
 
 /* ================= Saved photos ================= */
 // saveNewSpread stores a photo and its characters in IndexedDB.
-// S.index is the photo order: book page number first, then date taken.
+// S.index is the photo order: when each photo was taken. Page numbers are only labels.
 async function saveNewSpread(sp) {
   sp.id = sp.id || ('s' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6));
   let idx = (await idbGet('spreads:index')) || [];
   if (sp.demo) for (const old of idx.filter(x => x.demo)) await idbDel('sp:' + old.id);
   idx = idx.filter(x => x.id !== sp.id && !(sp.demo && x.demo));
   const entry = { id:sp.id, at:sp.at, demo:!!sp.demo, book:sp.demo ? demoBook().id : addTarget() }, found = bookPages(sp);
-  if (found) { entry.page = found[0]; if (found[1] > found[0]) entry.last = found[1]; }   // a two-page photo keeps both numbers
-  else if (!sp.demo) { const prev = idx.filter(x => x.page != null && !x.demo && x.book === entry.book).pop(); if (prev) entry.page = prev.page + 2; }
   idx.push(entry); idx = sortIndex(idx);
-  // No automatic deleting: photos stay until you delete them in Your pages.
+  // A number read off the photo counts only if it follows the page before; otherwise it is likely a misread, and the page follows on.
+  const bk = idx.filter(x => x.book === entry.book), prev = bk[bk.indexOf(entry) - 1], end = prev && (prev.last ?? prev.page);
+  if (found && (end == null || found[0] - end === 1 || found[0] - end === 2)) { entry.page = found[0]; if (found[1] > found[0]) entry.last = found[1]; }   // a two-page photo keeps both numbers
+  else if (end != null && !sp.demo) { entry.page = end + 1; if (prev.last > prev.page) entry.last = end + 2; }
+  // No automatic deleting: photos stay until you delete them in Your books.
   if (!(await idbSet('sp:' + sp.id, sp))) throw new Error(storageFail(idbSet.err) === 'full' ? 'STORAGE_FULL' : 'STORAGE_OFF');   // only a quota error means full
   await idbSet('spreads:index', idx);
   S.index = idx;
 }
-// Photos are kept in book-page order; photos without a page number follow, by date taken.
-function sortIndex(idx) {
-  return idx.map((e, i) => [e, i]).sort(([a, i], [b, j]) => {
-    const pa = a.page ?? null, pb = b.page ?? null;
-    if (pa != null && pb != null) return pa - pb || (a.at || 0) - (b.at || 0) || i - j;
-    if (pa != null) return -1; if (pb != null) return 1;
-    return (a.at || 0) - (b.at || 0) || i - j;
-  }).map(x => x[0]);
-}
+// Photos are kept in the order they were taken (a picked file's date, or when it was added).
+const sortIndex = idx => idx.slice().sort((a, b) => (a.at || 0) - (b.at || 0));
 
 /* ================= Books ================= */
 // Every photo belongs to one book: S.index entries carry book, S.books = [{ id, title }] (IndexedDB "books").
-// The current book (S.book) is the open photo's book. Flipping, the counter and Your pages show only its photos.
+// The current book (S.book) is the open photo's book. Flipping, the counter and Your books show only its photos.
 // New photos go into S.addTo, chosen at the top of Add pages (the current book unless you pick another).
 const DEMO_BOOK = 'demo';
 const inBook = () => S.index.filter(x => x.book === S.book);
@@ -2357,6 +2389,7 @@ async function ensureBooks() {
     else e.book = (realBooks()[0] || addBook('My book')).id;
     changed = true;
   }
+  const order = sortIndex(S.index); if (order.some((e, i) => e !== S.index[i])) { S.index = order; changed = true; }   // older saves were in page-number order
   if (changed) await idbSet('spreads:index', S.index);
 }
 // Asks for a book title. Resolves to the text, or undefined when closed.
@@ -2397,7 +2430,7 @@ function updateFlip() {
   nb.setAttribute('aria-label', last ? 'Add the next pages' : 'Next pages');
   nb.title = last ? 'Add the next pages' : 'Next pages';
   const kp = has ? knownPct(S.model) : null;
-  $('#counter').hidden = !has; { const e = list[i]; $('#counter').innerHTML = has && e && !e.demo ? `<span class="pgedit" data-pg="1">${e.page == null ? 'p. ?' : e.last > e.page ? `p. ${e.page}–${e.last}` : `p. ${e.page}`}</span> · ${i + 1} / ${n}${kp != null ? ` · ${kp}% known` : ''}` : `${i + 1} / ${n}${kp != null ? ` · ${kp}% known` : ''}`; } $('#counter').setAttribute('aria-label', `Photo ${i + 1} of ${n}. Your pages.`);
+  $('#counter').hidden = !has; { const e = list[i]; $('#counter').innerHTML = has && e && !e.demo ? `<span class="cbk">${esc(bookTitle(S.book))}</span> · <span class="pgedit" data-pg="1">${e.page == null ? 'p. ?' : e.last > e.page ? `p. ${e.page}–${e.last}` : `p. ${e.page}`}</span> · ${i + 1} / ${n}${kp != null ? ` · ${kp}% known` : ''}` : `${i + 1} / ${n}${kp != null ? ` · ${kp}% known` : ''}`; } $('#counter').setAttribute('aria-label', `Photo ${i + 1} of ${n}. Your pages.`);
   $('#counter').setAttribute('aria-label', `Photo ${i + 1} of ${n}. Reorder or delete pages.`);
   $('#stageBar').hidden = !has;
   $('#magBtn').innerHTML = `${ICON.loupe}<span class="lbl">Magnifier</span>`; $('#magBtn').title = 'Magnifier'; $('#magBtn').setAttribute('aria-pressed', String(S.mag));
@@ -3220,22 +3253,29 @@ async function endTilt(apply) {
   if (apply) { await setPageImage(); toast('Photo adjusted. Your stored photo is unchanged.'); }
 }
 
+// key -> promise of the adjusted photo's URL; the next page's is made in the background so flipping doesn't wait.
 const litCache = new Map();
+function lookURL(sp) {
+  if (!(tiltOf(sp).some(Boolean) || sp.crop || cleanupLevel(sp))) return null;
+  const key = JSON.stringify([sp.id, tiltOf(sp), sp.crop || false, cleanupLevel(sp), sp.fill || '']);
+  if (!litCache.has(key)) {
+    litCache.set(key, createImageBitmap(sp.blob).then(bmp => canvasBlob(renderLook(bmp, sp), 'image/jpeg', 0.92)).then(b => URL.createObjectURL(b), () => null));
+    if (litCache.size > 8) { const [k, u] = litCache.entries().next().value; litCache.delete(k); u.then(x => x && URL.revokeObjectURL(x)); }
+  }
+  return litCache.get(key);
+}
+async function prepNext() {
+  const e = inBook()[curPos() + 1], sp = e && await idbGet('sp:' + e.id);
+  if (canLayout(sp)) lookURL(sp);   // an old photo that needs upgrading first is left for when it opens
+}
 async function setPageImage() {
   const sp = S.spread; if (!sp) return;
   let url = S.imgURL;
-  if (tiltOf(sp).some(Boolean) || sp.crop || cleanupLevel(sp)) {
-    const key = JSON.stringify([sp.id, tiltOf(sp), sp.crop || false, cleanupLevel(sp), sp.fill || '']);
-    if (!litCache.has(key)) {
-      busy('Adjusting the photo…'); await nextFrame();
-      try {
-        const c = renderLook(await createImageBitmap(sp.blob), sp);
-        litCache.set(key, URL.createObjectURL(await canvasBlob(c, 'image/jpeg', 0.92)));
-        if (litCache.size > 8) { const [k, u] = litCache.entries().next().value; URL.revokeObjectURL(u); litCache.delete(k); }
-      } catch (e) { toast('The photo couldn’t be redrawn.'); }
-      busy(false);
-    }
-    url = litCache.get(key) || url;
+  const p = lookURL(sp);
+  if (p) {
+    const WAIT = {}; let u = await Promise.race([p, WAIT]);   // ready already (made in the background): no message
+    if (u === WAIT) { busy('Adjusting the photo…'); u = await p; busy(false); }
+    if (u) url = u; else toast('The photo couldn’t be redrawn.');
   }
   S.baseURL = S.shownURL = url; img.src = url;
   try { await img.decode(); } catch (e) {}
@@ -3254,7 +3294,7 @@ async function showSpread(sp) {
   S.sel = null; S.info = null;
   $('#empty').hidden = true; page.classList.add('show'); page.classList.toggle('vert', !!sp.vertical);
   updateBar(); S.resume = null; rebuild(); renderInfo(); renderSide();
-  setView('spread'); if (fitsText()) fitText(); requestWake(); updateFlip();
+  setView('spread'); if (fitsText()) fitText(); requestWake(); updateFlip(); setTimeout(prepNext, 800);
   if (!sp.done && sp.maxReached >= 0) {
     const si = S.model.sentences.findIndex((x, i) => i > sp.maxReached && x.hasWords);
     if (si >= 0) { S.resume = si; drawHighlights(); const x = S.model.sentences[si]; requestAnimationFrame(() => ensureVisible(range(x.a, x.b))); }
@@ -3590,15 +3630,16 @@ function defsHTML(ranked) {
   const list = firsts.concat(rest).slice(0, 4), multi = new Set(list.map(r => r.m.toLowerCase())).size > 1;
   return list.map(r => `<p>${multi ? `<span class="reading">${esc(r.m)}</span>` : ''}${esc(usefulDefs(r.e).slice(0, 6).join('; '))}</p>`).join('');
 }
+// zi.tools: one character's origin, old forms and parts.
+const ziTools = c => `<a href="https://zi.tools/zi/${encodeURIComponent(c)}" target="_blank" rel="noopener">zi.tools</a>`;
 function partsHTML(inf) {
   const chs = Array.from(inf.text), single = chs.length === 1;
   const rows = chs.map((c, i) => {
     if (!isCJK(c)) return '';
     const py = inf.pys[i] || '', r = rankEntries(lookup(c), py)[0], g = r ? usefulDefs(r.e).slice(0, 2).join('; ') : '', tc = toneClass(py);
-    const alt = altChar(c, py), pl = partsLine(c), altPl = alt !== c ? partsLine(alt) : '';
-    if (single && !pl && !altPl) return '';
-    if (single) return `<div class="part single">${pl ? `<span class="pl">${pl}</span>` : ''}${altPl && altPl !== pl ? `<span class="pl">${altLabel(alt)} <span lang="zh">${esc(alt)}</span>: ${altPl}</span>` : ''}</div>`;
-    const more = (pl ? `<span class="pl">${pl}</span>` : '') + (altPl && altPl !== pl ? `<span class="pl">${altLabel(alt)} ${esc(alt)}: ${altPl}</span>` : '');
+    const alt = altChar(c, py), pl = partsLine(c);   // the parts of the form you're learning only
+    if (single) return pl ? `<div class="part single"><span class="pl">${pl}</span></div>` : '';
+    const more = (pl ? `<span class="pl">${pl}</span>` : '') + `<span class="pl">${ziTools(c)}</span>`;
     return `<div class="part"><span class="c ${tc}" lang="zh">${esc(c)}${alt !== c ? `<span class="alt" title="${altLabel(alt)} form">${esc(alt)}</span>` : ''}</span>
       <span class="p">${esc(py)}</span><span class="g">${esc(g || '—')}</span>
       ${more ? `<details class="plx"><summary>Parts</summary>${more}</details>` : ''}</div>`;
@@ -3619,7 +3660,8 @@ function linksHTML(t) {
   return `<div class="links">
     <a href="https://tatoeba.org/en/sentences/search?from=cmn&to=eng&query=${q}" target="_blank" rel="noopener">Example sentences on Tatoeba</a>
     <a href="https://www.mdbg.net/chinese/dictionary?page=worddict&wdrst=0&wdqb=${q}" target="_blank" rel="noopener">MDBG</a>
-    <a href="https://en.wiktionary.org/wiki/${q}" target="_blank" rel="noopener">Wiktionary</a>
+    <a href="https://en.wiktionary.org/wiki/${q}" target="_blank" rel="noopener">Wiktionary</a>${c.length === 1 && isCJK(t) ? `
+    <a href="https://zi.tools/zi/${q}" target="_blank" rel="noopener">zi.tools</a>` : ''}
     <a href="https://www.zdic.net/${S.settings.script === 'traditional' ? 'hant' : 'hans'}/${q}" target="_blank" rel="noopener" lang="zh">汉典</a>
     <a href="https://www.baidu.com/s?wd=${q}" target="_blank" rel="noopener" lang="zh">百度</a>
     <a href="https://wenku.baidu.com/search?word=${q}" target="_blank" rel="noopener" lang="zh">百度文库</a>${fz ? `
@@ -3822,19 +3864,30 @@ function act(name) {
 
 /* ================= Side pane ================= */
 // Lists saved words and 摘抄 (favorite sentences).
+// Pinyin to compare without tones or spaces: "lín jū" and "lin2 ju1" both become "linju".
+const plainPy = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f\d\s]/g, '').replace(/ü/g, 'v').toLowerCase();
+const wordMatches = (w, q) => w.w.includes(q) || (/^[a-zü\d\s]+$/i.test(q) && plainPy(w.py).startsWith(plainPy(q))) || myGloss(w).toLowerCase().includes(q.toLowerCase());
+// The saved words: those from the open page first, then the rest; with text in the box, only the matches.
 function rowsHTML(current) {
-  if (!S.words.length) return `<p class="wempty">Double-tap a word on the page, or tap Save, and it shows up here.</p>`;
-  return S.words.map(w => `<button class="wrow" data-w="${esc(w.w)}" aria-current="${current === w.w}" style="--mk:${MARK_COLORS[(w.c || 0) % MARK_COLORS.length]}">
+  const q = $('#lookupInput').value.trim();
+  if (!S.words.length && !q) return `<p class="wempty">Double-tap a word on the page, or tap Save, and it shows up here.</p>`;
+  const list = q ? S.words.filter(w => wordMatches(w, q)) : S.words, here = S.spread ? list.filter(w => w.sp === S.spread.id) : [];
+  const lookupRow = q && hasCJK(q) && !S.words.some(w => w.w === q) ? `<button class="wlook" type="button" data-lookup="${esc(q)}">Look up <b lang="zh">${esc(q)}</b> in the dictionary ›</button>` : '';
+  const head = t => `<h4 class="whead">${t}</h4>`;
+  return lookupRow + (here.length && here.length < list.length ? head(`On this page (${here.length})`) + wordRows(here, current) + head('All words') + wordRows(list.filter(w => !here.includes(w)), current) : wordRows(list, current))
+    + (q && !list.length ? `<p class="wempty">No saved word matches <b>${esc(q)}</b>.${hasCJK(q) ? '' : ' Press Enter to look it up.'}</p>` : '');
+}
+function wordRows(list, current) {
+  return list.map(w => `<button class="wrow" data-w="${esc(w.w)}" aria-current="${current === w.w}" style="--mk:${MARK_COLORS[(w.c || 0) % MARK_COLORS.length]}">
       <span class="c">${esc(w.w)}</span>
-      <span class="mid"><span class="p">${pySpans((w.py || '').split(' '))}</span><span class="g">${S.notes[w.w] ? '✎ ' : ''}${esc(myGloss(w))}</span></span>
-      <span class="n">${isDue(w) ? 'Due' : ''}</span></button>`).join('');
+      <span class="mid"><span class="p">${pySpans((w.py || '').split(' '))}</span><span class="g">${S.notes[w.w] ? '✎ ' : ''}${esc(myGloss(w))}</span></span></button>`).join('');
 }
 function renderSide() {
   if (side.hidden) return;
   const hasNb = !!(S.settings.writeLookup || S.stats.nb?.length); if (S.sideTab === 'nb' && !hasNb) S.sideTab = 'words';   // the Notebook tab shows once it is in use
   const favs = S.sideTab === 'favs', nb = S.sideTab === 'nb';
-  $('#sideSeg').innerHTML = `<button type="button" data-tab="words" aria-pressed="${!favs && !nb}">Words (${S.words.length})</button><button type="button" data-tab="favs" aria-pressed="${favs}"><span lang="zh">摘抄</span> (${S.favs.length})</button>${hasNb ? `<button type="button" data-tab="nb" aria-pressed="${nb}">Notebook</button>` : ''}`;
-  const due = dueCount(); $('#practiceBtn').hidden = favs || nb || !S.words.length; $('#tutorBtn').hidden = favs || nb;
+  $('#sideSeg').innerHTML = `<button type="button" data-tab="words" aria-pressed="${!favs && !nb}">Words (${S.words.length})</button><button type="button" data-tab="favs" aria-pressed="${favs}">Quotes (${S.favs.length})</button>${hasNb ? `<button type="button" data-tab="nb" aria-pressed="${nb}">Notebook</button>` : ''}`;
+  const due = dueCount(); $('#practiceBtn').hidden = favs || nb || !S.words.length;
   $('#practiceBtn').textContent = due ? `Review · ${due}` : 'Practice';
   $('#sideList').innerHTML = nb ? notebookHTML() : favs ? favsHTML() : rowsHTML(S.info?.kind === 'word' ? S.info.text : null);
 }
@@ -3847,10 +3900,11 @@ $('#sideList').addEventListener('click', e => {
   const sh = e.target.closest('[data-share-fav]'); if (sh) { const f = S.favs[+sh.dataset.shareFav]; if (f) shareFav(f); return; }
   const fo = e.target.closest('[data-fav]'); if (fo) { const f = S.favs[+fo.dataset.fav]; if (f) gotoPage(f.sp, null, f.text); return; }
   const nr = e.target.closest('[data-nbrev]'); if (nr) { openNotebookReview(nr.dataset.nbrev); return; }
+  const lu = e.target.closest('[data-lookup]'); if (lu) { openQuery(lu.dataset.lookup); return; }
   const b = e.target.closest('.wrow'); if (b) openQuery(b.dataset.w);
 });
-$('#tutorBtn').addEventListener('click', () => { const t = tutorText(); if (t) share(t); else toast('No words saved in the last 7 days.'); });
-$('#lookupBtn').addEventListener('click', () => { openQuery($('#lookupInput').value); });
+// The box filters your saved words as you type; Enter, or the first row, looks the text up in the dictionary.
+$('#lookupInput').addEventListener('input', () => { if (S.sideTab !== 'words') S.sideTab = 'words'; renderSide(); });
 $('#lookupInput').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); openQuery(e.target.value); } });
 $('#practiceBtn').addEventListener('click', () => openReview());
 // All cards, Read (meaning) only, or Write only; switching restarts the session (cards already graded stay graded).
@@ -4394,6 +4448,8 @@ function openReview(mode) {
   openSheet(revSheet); renderRev();
 }
 $('#rev').addEventListener('click', e => { const b = e.target.closest('[data-redo]'); if (b) redoChar(+b.dataset.redo); });
+// Tapping 象形, 会意 or 形声 in Parts (word card or review) says what it means.
+document.addEventListener('click', e => { const kd = e.target.closest?.('[data-kind]'); if (kd) { const k = KINDS[kd.dataset.kind]; toast(`${kindName(k[0])} ${k[1]} · ${kd.dataset.kind}`); } });
 function closeReview() { clearInterval(S.rev?.timer); $('#revKind').hidden = false; try { S.rev?.card?.writer?.cancelQuiz(); S.writer?.cancelQuiz(); } catch (e) {} if (S.sp?.review) S.sp = null; closeSheet(revSheet); S.rev = null; updateBar(); renderSide(); if (!S.info) renderInfo(); }
 const revWord = () => { const t = S.rev.q[S.rev.i]?.w; return S.rev.pool?.find(x => x.w === t) || S.words.find(x => x.w === t); };   // pool: a notebook round's own words
 // A word's saved sentence on a card. As a hint (front of a writing card) the word is a blank; with the answer it is marked.
@@ -5606,13 +5662,14 @@ function openStats(tab) {
       <li>Card sentences: your own pages, plus graded HSK sentences (hsk-sentences-audio, MIT).</li>
       <li>Common words and characters: the most frequent in film and TV subtitles (SUBTLEX-CH). A common character counts as known once it is in a known word.</li></ul></details>
     ${speedHTML()}
-    <div class="btns foot"><button class="btn" type="button" id="shareWeek">Share my week</button><button class="btn" type="button" id="shareWeekText">Share as text</button>${S.spread ? '<button class="btn" type="button" id="delSpread">Reorder pages</button>' : ''}</div>`;
+    <div class="btns foot"><button class="btn" type="button" id="shareWeek">Share my week</button><button class="btn" type="button" id="shareWeekText">Share as text</button><button class="btn" type="button" id="shareWords" title="The words you saved this week, for a tutor or friend">Share this week’s words</button>${S.spread ? '<button class="btn" type="button" id="delSpread">Reorder pages</button>' : ''}</div>`;
   statSheet.querySelectorAll('.ftabs [data-stab]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.stab === tab)));
   const top = $('.bar .seal'), ss = $('#statSeal'); ss.className = top.className; ss.style.cssText = top.style.cssText;
   [...$('#stats').children].forEach(el => { el.hidden = el.id === 'desk' || el.id === 'study' ? el.id !== tab : tab !== 'progress'; });   // Study and Desk are one block each; the rest is Progress
   $('#delSpread')?.addEventListener('click', openPages);
   $('#shareWeek')?.addEventListener('click', () => shareWeekPicture());
   $('#shareWeekText')?.addEventListener('click', () => share(weekGridText()));
+  $('#shareWords')?.addEventListener('click', () => { const t = tutorText(); if (t) share(t); else toast('No words saved in the last 7 days.'); });
   if (tab === 'desk') setTimeout(() => { const c = collect(); if (c.unseen?.length) { c.unseen = []; saveStats(); } }, 0); // seen once the Desk shows
   $('#stats').onpointerdown = startBoardDrag;
   // Your pick: update the preview while typing, without redrawing (keeps the keyboard open).
@@ -5665,7 +5722,7 @@ function studyHTML() {
     <section class="dsec"><h4>Play</h4><div class="scard"><div class="srow"><span class="te">🪙</span><span class="tx">Games and speed round</span><button class="btn" type="button" data-stab="desk">Desk</button></div></div></section>`;
 }
 
-/* ================= Your pages ================= */
+/* ================= Your books ================= */
 // Lists the photos in book-page order. The reader can set a page number, see the original, or delete a photo.
 const pageCache = new Map(); // id -> { url, done }
 function bookPages(sp) {
@@ -5694,28 +5751,43 @@ $('#dropOrig').addEventListener('click', async () => {
 });
 async function openPages() {
   closeSheet(statSheet); openSheet(pagesSheet); showStorage();
-  let found = false;
   for (const e of S.index) if (!pageCache.has(e.id)) {
-    const sp = await idbGet('sp:' + e.id), pages = bookPages(sp);
-    pageCache.set(e.id, { url:sp?.blob ? URL.createObjectURL(sp.blob) : '', done:!!sp?.done, orig:!!sp?.orig });
-    if (e.page == null && pages) { e.page = pages[0]; found = true; }
-    if (pages && pages[1] > pages[0] && e.last == null && e.page === pages[0]) { e.last = pages[1]; found = true; }
+    const sp = await idbGet('sp:' + e.id);
+    pageCache.set(e.id, { url:sp?.blob ? URL.createObjectURL(sp.blob) : '', done:!!sp?.done, orig:!!sp?.orig, text:(sp?.chars || []).map(c => c.ch).join('') });
   }
-  if (found) { S.index = sortIndex(S.index); await idbSet('spreads:index', S.index); updateFlip(); }
   renderPages();
 }
 function closePages() {
-  closeSheet(pagesSheet); S.pend = {};   // changes not applied are dropped
+  closeSheet(pagesSheet); S.pend = {}; $('#pageFind').value = '';   // changes not applied are dropped
   for (const v of pageCache.values()) if (v.url) URL.revokeObjectURL(v.url);
   pageCache.clear();
 }
+// The shelf: every book with its first photo as cover and how far you are; tap one to open it where you left off.
+function shelfHTML() {
+  const books = S.books.filter(b => b.id !== DEMO_BOOK || S.index.some(e => e.book === b.id)).map(b => {
+    const es = S.index.filter(e => e.book === b.id), cover = es[0] && pageCache.get(es[0].id)?.url, done = es.filter(e => pageCache.get(e.id)?.done).length;
+    return `<button type="button" class="bk" data-book="${b.id}" aria-current="${b.id === S.book}"><span class="cov">${cover ? `<img src="${cover}" alt="" loading="lazy">` : ''}</span><b>${esc(b.title)}</b><small>${es.length ? `${done} of ${es.length} finished` : 'No pages yet'}</small></button>`;
+  }).join('');
+  const cur = S.books.find(b => b.id === S.book);
+  return `<div class="shelf">${books}<button type="button" class="bk" data-book="+new"><span class="cov new">+</span><b>New book</b></button></div>${cur ? `<div class="bookacts"><h3>${esc(cur.title)}</h3><button class="btn" type="button" id="bookRename">Rename</button><button class="btn danger" type="button" id="bookDel">Delete book</button></div>` : ''}`;
+}
+// Find: pages in any book whose text has the words, in either script, with the line around them.
+function renderFound(q) {
+  const vs = [...new Set([q, topEntry(q)?.e.s, topEntry(q)?.e.t].filter(Boolean))];
+  const hits = S.index.flatMap(e => { const t = pageCache.get(e.id)?.text || '', v = vs.find(v => t.includes(v)); if (!v) return []; const i = t.indexOf(v); return [{ e, v, t, i }]; });
+  $('#pgrid').innerHTML = hits.length ? hits.map(({ e, v, t, i }) => `<div class="pcard">
+      <button class="thumb" type="button" data-find="${e.id}" data-v="${esc(v)}">${pageCache.get(e.id)?.url ? `<img src="${pageCache.get(e.id).url}" alt="" loading="lazy">` : ''}</button>
+      <div class="meta">${esc(bookTitle(e.book))} · ${pageName(e, S.index.filter(x => x.book === e.book).indexOf(e))}</div>
+      <p class="snip" lang="zh">…${esc(t.slice(Math.max(0, i - 12), i))}<mark>${esc(v)}</mark>${esc(t.slice(i + v.length, i + v.length + 12))}…</p></div>`).join('')
+    : `<p class="note">No page has <b lang="zh">${esc(q)}</b>.</p>`;
+}
 function renderPages() {
-  const list = inBook(), n = list.length, k = Object.keys(S.pend).length;
-  $('#bookBar').innerHTML = S.books.length ? `<select id="bookSel" class="booksel" aria-label="Book">${bookOptions(S.book, true)}</select>
-    <button class="btn" type="button" id="bookRename">Rename</button><button class="btn danger" type="button" id="bookDel">Delete book</button>` : '';
+  const list = inBook(), n = list.length, k = Object.keys(S.pend).length, q = $('#pageFind').value.replace(/\s+/g, '');
+  $('#bookBar').innerHTML = S.books.length ? shelfHTML() : '';
   $('#pagesApply').hidden = !k; $('#pendN').textContent = `${k} change${k === 1 ? '' : 's'}`;
-  $('#pagesTitle').textContent = 'Your pages';   // the count and storage are in the line under the title
-  $('#pagesCur').hidden = !S.spread || n < 2;
+  $('#pagesTitle').textContent = 'Your books';   // the count and storage are in the line under the title
+  $('#pagesCur').hidden = !S.spread || n < 2 || !!q;
+  if (q) { renderFound(q); return; }
   if (!n) { $('#pgrid').innerHTML = `<p class="note">No pages in this book yet. Tap <b>Add pages</b> on the reading screen to photograph some.</p>`; return; }
   $('#pgrid').innerHTML = list.map((e, i) => {
     const c = pageCache.get(e.id) || {}, date = new Date(e.at || Date.now()).toLocaleDateString(undefined, { month:'short', day:'numeric' });
@@ -5743,7 +5815,7 @@ async function setPageNumber(id, value, span) {
   span ??= e.last > e.page ? e.last - e.page : 0;
   const v = parseInt(value, 10);   // a two-page photo moves both numbers
   if (v > 0) { e.page = v; if (span) e.last = v + span; else delete e.last; } else { delete e.page; delete e.last; }
-  S.index = sortIndex(S.index); await idbSet('spreads:index', S.index);
+  await idbSet('spreads:index', S.index);
   renderPages(); updateFlip();
 }
 async function deletePage(id, asked) {
@@ -5762,6 +5834,13 @@ async function deletePage(id, asked) {
 $('#pgrid').addEventListener('change', e => { const inp = e.target.closest('.pgnum'); if (inp) setPageNumber(inp.dataset.id, inp.value); });
 $('#pgrid').addEventListener('click', async e => {
   const pf = e.target.closest('[data-pgfix]'); if (pf) { openPageFix(pf.dataset.pgfix); return; }
+  const fd = e.target.closest('[data-find]');
+  if (fd) {
+    const sp = await idbGet('sp:' + fd.dataset.find), q = $('#pageFind').value.replace(/\s+/g, ''); closePages(); if (!sp) return; await showSpread(sp);
+    const cs = S.model.chars, want = [fd.dataset.v, q, toSimp(q), inScript(q)].map(x => Array.from(x));
+    for (const w of want) for (let i = 0; i + w.length <= cs.length; i++) if (w.every((ch, k) => cs[i + k].ch === ch)) { openSpan(i, i + w.length, null); return; }
+    return;
+  }
   const og = e.target.closest('[data-orig]'); if (og) { openOriginal(og.dataset.orig); return; }
   const mv = e.target.closest('[data-move]'); if (mv) { e.target.closest('details')?.removeAttribute('open'); askMove(mv.dataset.move); return; }
   const o = e.target.closest('[data-open]'), d = e.target.closest('[data-del]');
@@ -5771,14 +5850,15 @@ $('#pgrid').addEventListener('click', async e => {
   else if (e.target.closest('[data-unfinish]')) { const id = e.target.closest('[data-unfinish]').dataset.unfinish; const sp = S.spread?.id === id ? S.spread : await idbGet('sp:' + id); if (sp) undoFinish(sp); }
 });
 $('#pagesClose').addEventListener('click', closePages);
-// The book bar at the top of Your pages: switch book, start a new one, rename, or delete one with its pages.
-$('#bookBar').addEventListener('change', async e => {
-  if (e.target.id !== 'bookSel') return;
-  let id = e.target.value;
-  if (id === '+new') { const t = await askBookTitle('New book'); if (t === undefined) { renderPages(); return; } id = addBook(t).id; }
-  S.pend = {}; await openBook(id); renderPages();
-});
+// The shelf at the top of Your books: open a book, start a new one; Rename and Delete book act on the open one.
+$('#pageFind').addEventListener('input', () => renderPages());
 $('#bookBar').addEventListener('click', async e => {
+  const bk = e.target.closest('[data-book]');
+  if (bk) {
+    let id = bk.dataset.book;
+    if (id === '+new') { const t = await askBookTitle('New book'); if (t === undefined) return; id = addBook(t).id; }
+    S.pend = {}; await openBook(id); renderPages(); return;
+  }
   if (e.target.closest('#bookRename')) {
     const b = S.books.find(x => x.id === S.book); if (!b) return;
     const t = await askBookTitle('Rename book', b.title); if (t?.trim()) { b.title = t.trim(); saveBooks(); renderPages(); }
@@ -5802,7 +5882,7 @@ async function askMove(id) {
     const b = ev.target.closest('[data-to]'); if (!b) return;
     let to = b.dataset.to;
     if (to === '+new') { const t = await askBookTitle('New book'); if (t === undefined) return; to = addBook(t).id; } else closeModal();
-    const from = e.book; e.book = to; S.index = sortIndex(S.index); await idbSet('spreads:index', S.index);
+    const from = e.book; e.book = to; await idbSet('spreads:index', S.index);
     if (S.spread?.id === id) {
       const rest = S.index.filter(x => x.book === from), sp = rest.length ? await idbGet('sp:' + rest[0].id) : null;
       if (sp) await showSpread(sp); else setBook(to);
