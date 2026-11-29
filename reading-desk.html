@@ -303,6 +303,7 @@ body.tilting .flip,body.tilting .counter,body.tilting .stagebar{display:none !im
 .pcard .thumb img{width:100%;height:100%;object-fit:cover;display:block}
 .pgrid.reorder{grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}.pgrid.reorder .pcard{touch-action:none;cursor:grab;user-select:none}.pgrid.reorder .pcard *{pointer-events:none}
 .pgrid.reorder .ptags,.pgrid.reorder .pmenu{display:none}.pgrid.reorder .meta{font-size:14px;padding:4px 8px 6px}.pcard.drag{opacity:.4}
+.appver{text-align:center;margin:16px 0}
 .pcard .meta{padding:9px 8px 2px 12px;font-weight:700;font-size:17px;display:flex;align-items:center;justify-content:space-between;gap:6px}
 .ptags{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:2px 12px 0}
 .ptag{font-size:12.5px;font-weight:700;padding:2px 9px;border-radius:99px;background:var(--panel-2);color:var(--muted)}
@@ -1132,7 +1133,7 @@ body.phone .sgroup:has(#fBar_streak),body.phone #devBox{display:none}
     </div></section>
 
     <details class="sgroup" id="srcBox">
-      <summary class="srow"><b>Sources and licences</b><small id="appVer"></small></summary>
+      <summary class="srow"><b>Sources and licences</b></summary>
       <div class="scard"><ul class="srcs">
         <li>Meanings, pinyin and how the page text splits into words: <a href="https://www.mdbg.net/chinese/dictionary?page=cedict" target="_blank" rel="noopener">CC-CEDICT</a>, via cedict-json. Also the traditional and simplified forms used by 繁 | 简. <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>.</li>
         <li>Meanings of words CC-CEDICT doesn’t have (newer words, many 成语): definitions from <a href="https://en.wiktionary.org/" target="_blank" rel="noopener">Wiktionary</a>. <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>.</li>
@@ -1163,7 +1164,7 @@ body.phone .sgroup:has(#fBar_streak),body.phone #devBox{display:none}
       <input type="file" id="replayPick" accept=".json,application/json" hidden>
       </div>
     </details>
-
+    <p class="note appver" id="appVer"></p>
   </div></div>
 </section>
 
@@ -1239,7 +1240,7 @@ body.phone .sgroup:has(#fBar_streak),body.phone #devBox{display:none}
     - RD.errors keeps the last 20 errors. "Copy debug report" copies them without keys or book text.
     - "Read a saved Vision reply" runs Photo layout on a saved reply, with no API call.
 */
-const APP_VERSION = '2026.11.29a';
+const APP_VERSION = '2026.11.29b';
 document.getElementById('appVer').textContent = 'Version ' + APP_VERSION;
 const DEBUG = (() => { try { return localStorage.getItem('rd.debug') === '1' || /[?&]debug\b/.test(location.search); } catch (e) { return false; } })();
 const log = (area, ...a) => { if (DEBUG) console.log(`%c[${area}]`, 'color:#1F7A5C;font-weight:600', ...a); };
@@ -3141,7 +3142,7 @@ async function upgradeSpread(sp) {
     const c = document.createElement('canvas'); c.width = bmp.width; c.height = bmp.height; c.getContext('2d').drawImage(bmp, 0, 0);
     const { chars } = layoutFromVision(c, structuredClone(sp.fta), false, !!sp.onePage, false);
     Object.assign(sp, { v:2, blob:src, chars, w:c.width, h:c.height, auto:autoTilt(sp.fta, c.width, !!sp.onePage, !!sp.vertical), straighten:!!sp.opt?.straighten, crop:!!sp.opt?.crop, adj:[0, 0] });
-    for (const k of ['orig', 'raw', 'opt', 'split', 'thumb']) delete sp[k];
+    for (const k of ['orig', 'raw', 'opt', 'split', 'thumb', 'look']) delete sp[k];
     if (sp.onePage) sp.split = sp.w;
     sp.lv = LAYOUT_V;
     await idbSet('sp:' + sp.id, sp);
@@ -3263,7 +3264,12 @@ function lookURL(sp) {
   if (!(tiltOf(sp).some(Boolean) || sp.crop || cleanupLevel(sp))) return null;
   const key = JSON.stringify([sp.id, tiltOf(sp), sp.crop || false, cleanupLevel(sp), sp.fill || '']);
   if (!litCache.has(key)) {
-    litCache.set(key, createImageBitmap(sp.blob).then(bmp => canvasBlob(renderLook(bmp, sp), 'image/jpeg', 0.92)).then(b => URL.createObjectURL(b), () => null));
+    // saved with the page (sp.look), so opening the app doesn't wait for it; made again when the adjustments change
+    const make = sp.look?.key === key ? Promise.resolve(sp.look.blob) : createImageBitmap(sp.blob).then(bmp => canvasBlob(renderLook(bmp, sp), 'image/jpeg', 0.92)).then(b => {
+      if (b) { const rec = S.spread?.id === sp.id ? S.spread : sp; rec.look = { key, blob:b }; idbSet('sp:' + sp.id, rec); }
+      return b;
+    });
+    litCache.set(key, make.then(b => URL.createObjectURL(b), () => null));
     if (litCache.size > 8) { const [k, u] = litCache.entries().next().value; litCache.delete(k); u.then(x => x && URL.revokeObjectURL(x)); }
   }
   return litCache.get(key);
@@ -3277,8 +3283,8 @@ async function setPageImage() {
   let url = S.imgURL;
   const p = lookURL(sp);
   if (p) {
-    const WAIT = {}; let u = await Promise.race([p, WAIT]);   // ready already (made in the background): no message
-    if (u === WAIT) { busy('Adjusting the photo…'); u = await p; busy(false); }
+    let shown = false; const t = setTimeout(() => { shown = true; busy('Adjusting the photo…'); }, 200);   // no message when it's ready (saved, or made in the background)
+    const u = await p; clearTimeout(t); if (shown) busy(false);
     if (u) url = u; else toast('The photo couldn’t be redrawn.');
   }
   S.baseURL = S.shownURL = url; img.src = url;
@@ -6096,7 +6102,7 @@ async function pack(ids) {
   for (const id of ids) {
     const sp = S.spread?.id === id ? S.spread : await idbGet('sp:' + id); if (!sp?.blob) continue;
     busy(`Packing photo ${++n} of ${ids.length}…`);
-    const { blob, orig, thumb, ...rest } = sp;   // thumbnails are made again after a restore
+    const { blob, orig, thumb, look, ...rest } = sp;   // thumbnails and adjusted photos are made again after a restore
     parts.push(JSON.stringify({ spread:rest, blob:await blobToB64(blob), orig:orig ? await blobToB64(orig) : '' }) + '\n');
   }
   return { parts, n };
