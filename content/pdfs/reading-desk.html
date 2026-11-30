@@ -8598,7 +8598,7 @@ body.phone .sgroup:has(#fBar_streak),body.phone #devBox{display:none}
     - RD.errors keeps the last 20 errors. "Copy debug report" copies them without keys or book text.
     - "Read a saved Vision reply" runs Photo layout on a saved reply, with no API call.
 */
-const APP_VERSION = '2026.11.30c';
+const APP_VERSION = '2026.11.30e';
 document.getElementById('appVer').textContent = 'Version ' + APP_VERSION;
 const DEBUG = (() => { try { return localStorage.getItem('rd.debug') === '1' || /[?&]debug\b/.test(location.search); } catch (e) { return false; } })();
 const log = (area, ...a) => { if (DEBUG) console.log(`%c[${area}]`, 'color:#1F7A5C;font-weight:600', ...a); };
@@ -9200,7 +9200,10 @@ function rebuild() {
   if (!S.spread) return;
   const raw = displayChars(S.spread); let m = buildModel(raw);
   // A page whose script can't be told (too few characters that differ) counts as yours when the switch is always shown.
-  S.printed = printedScript(raw) || ((S.settings.swapAlways || S.settings.redraw) && S.dictState === 'ready' ? learnerScript() : null); S.swap = null;
+  // A page with too few characters to tell (a comic page of short bubbles) takes its book's script, found on its other pages.
+  const seen = printedScript(raw), bk = S.books.find(b => b.id === S.book);
+  if (seen && bk && bk.script !== seen) { bk.script = seen; saveBooks(); }
+  S.printed = seen || (S.dictState === 'ready' && bk?.script) || ((S.settings.swapAlways || S.settings.redraw) && S.dictState === 'ready' ? learnerScript() : null); S.swap = null;
   if (swapWanted()) {   // the page in the other script: the photo is repainted to match
     const t = swapTargets(m);
     if (t.size) {
@@ -10199,7 +10202,9 @@ function swapChoice() { return (S.settings.swapBook || {})[bookKey()]; }
 function swapWanted() {
   if (!otherScript()) return false;
   const ch = swapChoice(); if (ch) return ch === 'on';
-  return foreign() && S.settings.swapMode === 'always';   // a book in your own script starts as printed
+  // A book in your own script starts as printed. A book in the other script is shown in yours with Always, and with
+  // Redraw page on: a redrawn page is in the script you're learning unless you picked the printed one for this book.
+  return foreign() && (S.settings.swapMode === 'always' || !!S.settings.redraw);
 }
 function setSwapChoice(on) {
   S.settings.swapBook = { ...(S.settings.swapBook || {}), [bookKey()]:on ? 'on' : 'off' }; saveSettings();
@@ -10212,7 +10217,7 @@ function updateScriptSeg() {
   const rs = $('#redrawSeg'); rs.hidden = !S.spread;
   rs.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(!!S.settings[b.dataset.redraw])));
   seg.querySelectorAll('button').forEach(b => { const mine = b.dataset.script === (on ? flipOf(S.printed) : S.printed); b.setAttribute('aria-pressed', String(mine)); b.classList.toggle('rp', mine && !!S.swap); });
-  const offer = $('#swapOffer'), ask = show && foreign() && !swapChoice() && (S.settings.swapMode || 'ask') === 'ask';
+  const offer = $('#swapOffer'), ask = show && foreign() && !swapChoice() && (S.settings.swapMode || 'ask') === 'ask' && !S.settings.redraw;   // with Redraw page on, it is already shown in yours
   offer.hidden = !ask;
   if (ask) {
     const me = scriptName(learnerScript());
